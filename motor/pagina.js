@@ -11,7 +11,7 @@ const mensaje=(a,m)=>{const x=(C.saludo+' '+m).replace(/\u00a0/g,' ');if(C.prueb
 
 /* contacto siempre a la vista: la barra sale cuando no se ve ni el botón de la portada ni el del cierre */
 {const d=$('.dock');let h=true;const v=new Set,u=()=>d.classList.toggle('on',!h&&!v.size);
-const o=new IntersectionObserver(es=>{es.forEach(e=>v[e.intersectionRatio>=.35?'add':'delete'](e.target));h=false;u()},{threshold:[0,.35,.7]});$$('.hero .btn,#pedir').forEach(e=>o.observe(e))}
+const o=new IntersectionObserver(es=>{es.forEach(e=>v[e.intersectionRatio>=.5?'add':'delete'](e.target));h=false;u()},{threshold:[0,.5,.8]});$$('.hero .btn,#pedir').forEach(e=>o.observe(e))}
 
 /* menú */
 {const m=$('#menu');let t=0;$('#abrir').onclick=()=>{t=Date.now();m.showModal()};$('#cerrar').onclick=()=>Date.now()-t>400&&m.close();$$('nav a',m).forEach(a=>a.addEventListener('click',()=>m.close()));wide.addEventListener('change',()=>m.open&&m.close())}
