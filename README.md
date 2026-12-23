@@ -5,6 +5,8 @@ Web de presentación de una página, pensada para el móvil. Lo publicado es una
 - **Para convertirla en la web de un negocio:** [RELLENAR.md](RELLENAR.md)
 - **Letra, iconos y fotos:** [LICENCIAS.md](LICENCIAS.md)
 
+En Windows, escribe las órdenes en el **Símbolo del sistema** (`cmd`): PowerShell suele bloquear `npm`.
+
 | Orden | Qué hace |
 |---|---|
 | `npm run ver` | Enseña la web con lo que haya en `datos.js` |

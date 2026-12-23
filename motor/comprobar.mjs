@@ -116,6 +116,7 @@ export function comprobar(D, { fotos = path.join(RAIZ, 'fotos'), ejemplo = null,
   if (lleno(pr.frecuencias) && !lleno(pr.porHora)) aviso.push('precios.frecuencias no sale: necesita algún precio por hora.');
   else if (lista(pr.frecuencias).filter(x => !vacio(x)).length === 1) aviso.push('precios.frecuencias no sale: con una sola no hay nada que elegir.');
   if (lleno(pr.condiciones) && !lleno(pr.porHora) && !lleno(pr.fijos)) aviso.push('precios.condiciones no sale: no hay ningún precio.');
+  if ((!vacio(D.google?.ficha) || !vacio(D.google?.escribir)) && !lista(D.resenas).some(r => r && !fichaVacia(r, 'resenas'))) aviso.push('Los enlaces de google no salen: necesitan al menos una reseña en resenas.');
   if (franjas.length && !abiertos.length) aviso.push('horario.franjas no sale: faltan los días en horario.dias.');
   const sv = lista(D.servicios).filter(x => x && !vacio(x.nombre)), sinFoto = sv.filter(x => vacio(x.foto));
   if (sinFoto.length && sinFoto.length < sv.length) aviso.push(`Hay servicios con foto y otros sin ella (${sinFoto.map(x => x.nombre).join(', ')}). Queda mejor si todos la llevan.`);

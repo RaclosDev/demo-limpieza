@@ -5,8 +5,19 @@ Todo se escribe en **`datos.js`** y las fotos van en la carpeta **`fotos`**. No 
 ## Antes de empezar (una sola vez)
 
 1. Instala [Node](https://nodejs.org), la versión LTS.
-2. Abre una terminal en esta carpeta y escribe `npm install`.
-3. Escribe `npm run ver` y abre http://localhost:5450. La primera vez con fotos nuevas tarda un poco: las está preparando. Verás la plantilla: **lo rayado es lo que falta**. Al guardar `datos.js`, recarga: puede tardar unos segundos en salir.
+2. Abre la ventana de órdenes en esta carpeta. Si la carpeta vino en un `.zip`, descomprímela antes.
+   - **Windows:** abre la carpeta, haz clic en la barra de la dirección, escribe `cmd` y pulsa Intro. Se abre una ventana negra. No uses PowerShell: suele bloquear estas órdenes.
+   - **Mac:** abre **Terminal**, escribe `cd ` con un espacio detrás, arrastra la carpeta a la ventana y pulsa Intro.
+3. Escribe `npm install` y pulsa Intro. Puede tardar un par de minutos.
+
+## Ver la web mientras la rellenas
+
+1. En esa ventana escribe `npm run ver` y abre en el navegador la dirección que sale, normalmente http://localhost:5450. La primera vez con fotos nuevas tarda un poco: las está preparando.
+2. Verás la plantilla: **lo rayado es lo que falta**.
+3. Abre `datos.js` (Windows puede enseñarlo solo como «datos») con el botón derecho → **Abrir con** → **Bloc de notas** (en Mac, **TextEdit**). Con doble clic no se abre bien.
+4. Escribe, guarda y recarga la página. Puede tardar unos segundos en salir.
+
+Mientras enseña la web, la ventana está ocupada. **Para escribir otra orden, pulsa antes Ctrl + C** (si pregunta, responde `S`).
 
 Para ver cómo queda terminada, con datos inventados: `npm run ver:ejemplo`.
 
@@ -81,10 +92,10 @@ Pon también alguna que no sea perfecta si la hay. No escribas reseñas propias:
 
 ## 5. Publicar
 
-1. Escribe `npm run comprobar`. Dice qué falta y qué está mal, con el nombre del campo.
-2. Abre los textos legales en la vista previa (al final de la página) y léelos. Son un borrador: si algo no es así, que lo mire un gestor. Después, `legal.revisado: true`.
-3. Pon `web.saleEnGoogle: true`. Mientras esté en `false`, la web lleva una etiqueta que le pide a Google que no la enseñe.
-4. Arriba del todo, `modo: 'definitiva'`.
+1. Con `npm run ver` en marcha, abre los textos legales (al final de la página) y léelos. Son un borrador: si algo no es así, que lo mire un gestor. Después, `legal.revisado: true`.
+2. Pon `web.saleEnGoogle: true`. Mientras esté en `false`, la web lleva una etiqueta que le pide a Google que no la enseñe.
+3. Arriba del todo, `modo: 'definitiva'`.
+4. Pulsa Ctrl + C y escribe `npm run comprobar`. Dice qué falta y qué está mal, con el nombre del campo.
 5. Escribe `npm run construir`. Si falta algo, no la monta y te dice qué es.
 6. Sube el contenido de la carpeta `salida/definitiva` al alojamiento.
 7. Abre la web en el móvil y pulsa el botón de WhatsApp y, si has puesto teléfono, el de llamar. Comprueba que el número es el vuestro.

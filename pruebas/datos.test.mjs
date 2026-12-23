@@ -97,6 +97,10 @@ test('con muchísimo de todo también se monta', async () => { const { html } = 
 test('ejemplo y plantilla: no llaman a nadie, no salen en Google y avisan', async () => {
   for (const modo of ['ejemplo', 'plantilla']) { const { html } = await monta({}, modo); assert.match(html, /noindex/); assert.match(html, /class="cinta"/); assert.doesNotMatch(html, /href="(tel:|mailto:|https:\/\/wa)|ld\+json/); }
 });
+test('avisa si los enlaces de Google no van a salir', () => {
+  const dice = c => revisa(c).aviso.some(x => /enlaces de google/.test(x));
+  assert.ok(dice({ resenas: [] })); assert.ok(!dice({})); assert.ok(!dice({ resenas: [], google: {} }));
+});
 test('una ficha a medio rellenar no enseña horas, precios ni estrellas que nadie ha puesto', async () => {
   const N = negocio(), [a, b] = N.horario.franjas, [p] = N.precios.porHora;
   const { html } = await monta({ horario: { ...N.horario, franjas: [a, { ...b, hasta: '' }] }, precios: { ...N.precios, porHora: [{ ...p, precio: '' }] }, resenas: [{ ...N.resenas[0], estrellas: '' }] }, 'plantilla');

@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Web de presentación para una empresa de limpieza. Todo lo del negocio se cambia en datos.js",
   "engines": {
-    "node": ">=20"
+    "node": ">=20.11"
   },
   "scripts": {
     "ver": "node motor/ver.mjs",
