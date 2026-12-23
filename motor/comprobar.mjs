@@ -124,7 +124,7 @@ export function comprobar(D, { fotos = path.join(RAIZ, 'fotos'), ejemplo = null,
   if (lista(D.confianza).length > 4) mal.push('confianza: como mucho 4 frases.');
   if (lista(D.confianza).some(x => !vacio(x))) aviso.push('Las frases de «confianza» tienen que ser ciertas y poder demostrarse: decir algo falso es publicidad engañosa.');
   if (D.web?.saleEnGoogle !== true) aviso.push('La web lleva la etiqueta que impide que salga en Google. Al publicarla de verdad, pon web.saleEnGoogle en true.');
-  if (lista(D.precios?.porHora).some(p => p && !vacio(p.precio)) && !lista(D.precios?.condiciones).some(x => /iva/i.test(x))) aviso.push('Hay precios y ninguna condición dice si llevan IVA. A particulares hay que darlos con IVA incluido.');
+  if (lista(D.precios?.porHora).some(p => p && !vacio(p.precio)) && !lista(D.precios?.condiciones).some(x => /^iva incluido/i.test(String(x).trim()))) aviso.push("Hay precios y ninguna condición dice 'IVA incluido'. A particulares hay que darlos con el IVA dentro: súmalo y ponlo en precios.condiciones.");
   return { falta, mal, opcional, aviso, lista: !falta.length && !mal.length };
 }
 
@@ -138,8 +138,8 @@ export async function comprobarFotos(D, r, fotos = path.join(RAIZ, 'fotos')) {
     if (typeof n !== 'string' || vacio(n) || r.mal.some(m => m.startsWith(ruta + ':'))) continue;
     try {
       const m = await sharp(path.join(fotos, n.trim())).metadata(); await sharp(path.join(fotos, n.trim())).resize(16).toBuffer();
-      const pide = MINIMOS[ruta] ?? MINIMOS[ruta.split(' ')[0]], lado = Math.max(m.width, m.height);
-      if (pide && lado < pide) r.aviso.push(`${ruta}: «${n}» es pequeña (${m.width} × ${m.height}) y se verá borrosa. Busca una de al menos ${pide} de lado largo.`);
+      const pide = MINIMOS[ruta] ?? MINIMOS[ruta.split(' ')[0]], lado = ruta === 'portada.foto' ? ((m.orientation ?? 1) >= 5 ? m.height : m.width) : Math.max(m.width, m.height);
+      if (pide && lado < pide) r.aviso.push(`${ruta}: «${n}» es pequeña (${m.width} × ${m.height}) y se verá borrosa. Busca una de al menos ${pide} de ${ruta === 'portada.foto' ? 'ancho' : 'lado largo'}.`);
     } catch { r.mal.push(`${ruta}: «${n}» no se puede abrir. Está dañada o no es una foto de verdad; vuelve a guardarla como .jpg.`); }
   }
   r.lista = !r.falta.length && !r.mal.length;

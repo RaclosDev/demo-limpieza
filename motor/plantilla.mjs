@@ -22,7 +22,7 @@ export function diasTexto(dias) {
 }
 const reloj = h => `${Math.floor(h)}${h % 1 ? ':' + String(Math.round(h % 1 * 60)).padStart(2, '0') : ''}`;
 export const rango = p => { const a = Math.min(12, Math.max(1, numero(String(p.minimo)) || 2)); return [a, Math.min(12, Math.max(a, numero(String(p.maximo)) || a))]; };
-const cuando = n => ({ mañana: 'por la mañana', mediodía: 'a mediodía', tarde: 'por la tarde', noche: 'por la noche' })[String(n).toLowerCase()] ?? `(${String(n).toLowerCase()})`;
+const cuando = n => ({ mañana: 'por la mañana', mediodía: 'a mediodía', tarde: 'por la tarde', noche: 'por la noche', 'primera hora': 'a primera hora', 'última hora': 'a última hora' })[String(n).toLowerCase()] ?? `(${String(n).toLowerCase()})`;
 
 export function contexto(D, modo, fotos, base = '') {
   const wa = telefono(D.contacto.whatsapp), tl = telefono(D.contacto.telefono), P = modo === 'plantilla', prueba = modo !== 'definitiva';
@@ -35,7 +35,7 @@ export function contexto(D, modo, fotos, base = '') {
     : `href="${esc(destino(c, msg))}"${c === 'whatsapp' ? ' target="_blank" rel="noopener"' : ''}`;
   const externo = (url, aviso) => (prueba ? `href="#resenas" data-aviso="${esc(aviso)}"` : `href="${esc(url)}" target="_blank" rel="noopener"`);
   const icono = { whatsapp: `<b class="wa">${WHATSAPP}</b><span class="sr"> por WhatsApp</span>`, telefono: `<b>${TEL}</b><span class="sr"> por teléfono</span>`, correo: `<b>${CARTA}</b><span class="sr"> por correo</span>` };
-  const boton = (texto, { clase = '', id = '', msg } = {}) => `<a class="btn${clase ? ' ' + clase : ''}"${id ? ` id="${id}"` : ''} ${enlace(canal, msg)}><span>${esc(texto)}</span>${icono[canal]}</a>`;
+  const boton = (texto, { clase = '', id = '', msg = `${saludo} Quería pedir presupuesto.` } = {}) => `<a class="btn${clase ? ' ' + clase : ''}"${id ? ` id="${id}"` : ' data-pide'} ${enlace(canal, msg)}><span>${esc(texto)}</span>${icono[canal]}</a>`;
   const foto = (v, op) => v instanceof Hueco ? `<div class="hfoto"><span>${esc(v)}</span></div>` : fotos.picture(v, { base, ...op, alt: esc(op.alt ?? '') });
   return { cita: canal !== 'telefono' && D.horario.dias.length > 0, D, modo, P, prueba, wa, tl, canal, saludo, enlace, externo, boton, foto, fotos, base, conTel: P || Boolean(tl) };
 }
@@ -73,7 +73,7 @@ function servicios(C) {
 
 function trabajos(C) {
   const l = C.D.trabajos; if (!l.length) return '';
-  const grupos = new Map(); l.forEach(x => { const k = String(x.lugar); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(x); });
+  const grupos = new Map(); l.forEach(x => { const k = String(x.lugar).toLowerCase(); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(x); });
   const g = [...grupos], tabs = g.length > 1;
   const pieza = (x, i) => {
     const v = [{ media: '(max-width:899px)', ratio: .78, anchos: [340, 680], sizes: '80vw' }, i % 3 ? { ratio: .76, anchos: [420, 800], sizes: '25rem' } : { ratio: 1.39, anchos: [760, 1400], sizes: '46rem' }];
@@ -82,7 +82,7 @@ function trabajos(C) {
   };
   return `<section class="tb dk w" id="trabajos">${cabecera(C.D.textos.trabajos, tabs ? C.D.textos.trabajosNota : '')}
 ${tabs ? `<div class="tabs" role="tablist" aria-label="Estancias">${g.map(([k, x], i) => `<button type="button" role="tab" id="p${i}" aria-controls="g${i}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}>${t(x[0].lugar)}</button>`).join('')}</div>` : ''}
-${g.map(([k, x], i) => `<div class="pn${i ? '' : ' on'}" id="g${i}"${tabs ? ` role="tabpanel" aria-labelledby="p${i}"` : ''}><ul class="ga" aria-label="${esc(k)}" tabindex="0">${x.map(pieza).join('')}</ul></div>`).join('')}${mandos('ga', 'Foto')}</section>`;
+${g.map(([k, x], i) => `<div class="pn${i ? '' : ' on'}" id="g${i}"${tabs ? ` role="tabpanel" aria-labelledby="p${i}"` : ''}><ul class="ga" aria-label="${esc(x[0].lugar)}" tabindex="0">${x.map(pieza).join('')}</ul></div>`).join('')}${mandos('ga', 'Foto')}</section>`;
 }
 
 function precios(C) {
@@ -153,7 +153,7 @@ export function datosGoogle(C, url) {
 export function cabeza(C, { titulo: ti, descripcion, url, css, extra = '', indexar }) {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(ti)}</title>
 <script>document.documentElement.classList.add('js')</script><meta name="description" content="${esc(descripcion)}">${indexar ? `<link rel="canonical" href="${esc(url)}">` : '<meta name="robots" content="noindex">'}<meta name="theme-color" content="#101a16"><meta name="format-detection" content="telephone=no">
-<meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:title" content="${esc(ti)}"><meta property="og:description" content="${esc(descripcion)}">${url ? `<meta property="og:url" content="${esc(url)}">${C.og ? `<meta property="og:image" content="${esc(C.raizWeb + C.og)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : ''}` : ''}
+<meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:title" content="${esc(ti)}"><meta property="og:description" content="${esc(descripcion)}">${url ? `<meta property="og:url" content="${esc(url)}">${C.og ? `<meta property="og:image" content="${esc(C.raizWeb + C.og)}"><meta property="og:image:width" content="${C.ogMedida[0]}"><meta property="og:image:height" content="${C.ogMedida[1]}"><meta name="twitter:card" content="summary_large_image">` : ''}` : ''}
 <link rel="icon" href="${C.base}icono.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${C.base}icono-180.png"><link rel="preload" href="${C.base}${C.letra}" as="font" type="font/woff2" crossorigin>${extra}<style>${css}</style></head>`;
 }
 export const cinta = C => C.modo === 'ejemplo' ? '<aside class="cinta" aria-label="Aviso">Demostración: datos, reseñas y fotos de ejemplo</aside>' : C.modo === 'plantilla' ? '<aside class="cinta" aria-label="Aviso">Plantilla: lo rayado se rellena en datos.js</aside>' : '';

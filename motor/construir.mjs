@@ -44,7 +44,13 @@ export async function construir({ modo: pedido, destino, datos, fotos: carpeta, 
 
   const dominio = n(D.web.dominio).replace(/\/+$/, ''), web = dominio ? dominio + '/' : '';
   C.raizWeb = web;
-  if (n(D.portada.foto)) C.og = 'img/' + fotos.pedir(D.portada.foto, 1200, 1200 / 630, 'jpeg', foco(D.portada.encuadre)).archivo;
+  if (n(D.portada.foto)) { const x = fotos.pedir(D.portada.foto, 1200, 1200 / 630, 'jpeg', foco(D.portada.encuadre)); C.og = 'img/' + x.archivo; C.ogMedida = [x.w, x.a]; }
+  else {
+    // Sin foto, al compartir el enlace sale una tarjeta con el nombre y una ventana con luz
+    const nm = String(D.marca.nombre), tam = Math.min(110, Math.round(1900 / Math.max(nm.length, 8)));
+    C.og = 'img/compartir.png'; C.ogMedida = [1200, 630];
+    copia(C.og, await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#101a16"/><defs><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter><linearGradient id="l" x2="0" y2="1"><stop stop-color="#f4e7ac" stop-opacity=".7"/><stop offset="1" stop-color="#f4e7ac" stop-opacity=".06"/></linearGradient></defs><g transform="translate(860 -60) skewX(-16) skewY(9)" fill="url(#l)" filter="url(#b)">${[0, 1, 2].flatMap(f => [0, 1].map(k => `<rect x="${k * 182}" y="${f * 192}" width="170" height="180" opacity="${1 - f * .28}"/>`)).join('')}</g><text x="80" y="540" font-family="Albert Sans,Segoe UI,Arial,sans-serif" font-size="${tam}" letter-spacing="-2" fill="#f9fbf7">${esc(nm)}</text></svg>`)).png().toBuffer());
+  }
   const inicial = [...(D.marca.nombre instanceof Hueco ? '·' : D.marca.nombre)][0]?.toUpperCase() ?? '·';
   // El icono se dibuja: una ventana con luz y la inicial de la marca
   const icono = r => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="${r}" fill="#101a16"/><path d="M40 0h24v64H20z" fill="#1f2f27"/><text x="32" y="45" font-family="Albert Sans,Arial,sans-serif" font-size="38" font-weight="500" text-anchor="middle" fill="#f4e7ac">${esc(inicial)}</text></svg>`;

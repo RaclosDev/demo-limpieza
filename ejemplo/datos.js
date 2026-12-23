@@ -9,7 +9,7 @@ export default {
   contacto: { whatsapp: '600 000 000', telefono: '600 000 000', correo: 'hola@ejemplo.es', direccion: '', mensaje: 'Hola, os escribo desde la web.' },
   confianza: ['Precio cerrado antes de empezar', 'Traemos los productos', 'Sin permanencia'],
   zonas: ['Centro', 'Ensanche', 'Barrio Norte', 'La Estación', 'Las Huertas', 'Pueblo de al lado'],
-  horario: { dias: ['lunes', 'martes', 'miércoles', 'jueves', 'viernes'], franjas: [['Mañana', '9', '13'], ['Mediodía', '13', '16'], ['Tarde', '16', '20']].map(([nombre, desde, hasta]) => ({ nombre, desde, hasta, dias: [] })), festivos: [] },
+  horario: { dias: ['lunes', 'martes', 'miércoles', 'jueves', 'viernes'], franjas: [['Primera hora', '7', '9'], ['Mañana', '9', '13'], ['Mediodía', '13', '16'], ['Tarde', '16', '20']].map(([nombre, desde, hasta]) => ({ nombre, desde, hasta, dias: [] })), festivos: [] },
   servicios: [
     { nombre: 'Casas', texto: 'Cada semana, cada quince días o una limpieza a fondo.', foto: 'cocina-fregadero.jpg' },
     { nombre: 'Oficinas', texto: 'Antes de abrir o después de cerrar, sin molestar.', foto: 'oficina-zona-comun.jpg' },

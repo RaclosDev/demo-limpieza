@@ -52,6 +52,15 @@ test('detecta una foto del ejemplo aunque se le cambie el nombre', () => {
   fs.copyFileSync('ejemplo/fotos/portal.jpg', path.join(fotos, 'mia.jpg'));
   assert.match(revisa({ portada: { ...negocio().portada, foto: 'mia.jpg' } }).mal.join(), /foto del ejemplo/);
 });
+test('un botón de contacto dice que se quiere presupuesto, y las estancias no se repiten', async () => {
+  const T = negocio().trabajos[0], { html } = await monta({ trabajos: [T, { ...T, lugar: 'cocinas' }, { ...T, lugar: 'Baños' }] });
+  assert.equal(decodeURIComponent(/data-pide href="([^"]*)"/.exec(html)[1]), 'https://wa.me/34612345678?text=Hola. Quería pedir presupuesto.');
+  assert.equal(html.match(/role="tab"/g).length, 2);
+  assert.match(revisa({ precios: { ...negocio().precios, condiciones: ['IVA no incluido'] } }).aviso.join(), /IVA incluido/);
+});
+test('sin foto de portada hay imagen al compartir', async () => {
+  const { html, salida } = await monta(EXTREMOS.minimo); assert.match(html, /og:image" content="[^"]*compartir\.png"/); assert.ok(fs.existsSync(path.join(salida, 'img/compartir.png')));
+});
 test('avisa de fotos dañadas, pequeñas y de lo que no se va a ver', async () => {
   fs.writeFileSync(path.join(fotos, 'rota.jpg'), 'no soy una foto'); await sharp({ create: { width: 200, height: 140, channels: 3, background: '#777' } }).jpeg().toFile(path.join(fotos, 'mini.jpg'));
   const con = foto => comprobarFotos(negocio({ portada: { ...negocio().portada, foto } }), revisa({ portada: { ...negocio().portada, foto } }), fotos);

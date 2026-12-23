@@ -10,7 +10,7 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.
 let carpeta = '', error = 'Preparando la web. Recarga en unos segundos.';
 const monta = async () => { try { carpeta = (await construir({ modo })).salida; error = ''; } catch (e) { error = e.message; console.error('\n✗ ' + e.message); } };
 let t; const otra = () => { clearTimeout(t); t = setTimeout(monta, 250); };
-for (const v of ['datos.js', 'fotos', 'ejemplo', 'motor/estilos.css', 'motor/pagina.js']) if (fs.existsSync(path.join(RAIZ, v))) fs.watch(path.join(RAIZ, v), otra);
+for (const v of [process.env.DATOS || 'datos.js', process.env.FOTOS || 'fotos', 'ejemplo', 'motor/estilos.css', 'motor/pagina.js']) if (fs.existsSync(path.resolve(RAIZ, v))) fs.watch(path.resolve(RAIZ, v), otra);
 http.createServer((q, r) => {
   if (error) { r.writeHead(500, { 'content-type': 'text/html; charset=utf-8' }); return r.end(`<meta charset="utf-8"><title>Hay algo que corregir</title><pre style="font:16px/1.5 system-ui;white-space:pre-wrap;max-width:46rem;margin:3rem auto;padding:0 1rem">${error.replace(/</g, '&lt;')}</pre>`); }
   let u; try { u = decodeURIComponent(new URL(q.url, 'http://x').pathname); } catch { u = '/404.html'; }
@@ -18,6 +18,9 @@ http.createServer((q, r) => {
   if (!f.startsWith(carpeta + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { f = path.join(carpeta, '404.html'); estado = 404; }
   let b = fs.readFileSync(f); const e = path.extname(f), h = { 'content-type': TIPOS[e] ?? 'application/octet-stream', 'cache-control': 'no-cache' };
   if (['.html', '.svg'].includes(e) && /gzip/.test(q.headers['accept-encoding'] ?? '')) { b = zlib.gzipSync(b); h['content-encoding'] = 'gzip'; }
-  r.writeHead(estado, h); r.end(b);
+  // Safari pide los vídeos por trozos
+  const m = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range ?? '');
+  if (m && +m[1] < b.length) { const z = Math.min(m[2] ? +m[2] : b.length - 1, b.length - 1); h['content-range'] = `bytes ${m[1]}-${z}/${b.length}`; b = b.subarray(+m[1], z + 1); estado = 206; }
+  h['accept-ranges'] = 'bytes'; r.writeHead(estado, h); r.end(b);
 }).on('error', e => { console.error(e.code === 'EADDRINUSE' ? `✗ El puerto ${puerto} está ocupado. Cierra la otra vista o usa otro: PUERTO=5451` : e.message); process.exit(1); })
   .listen(puerto, '127.0.0.1', async () => { await monta(); console.log(`\n  Abre http://localhost:${puerto}/   (Ctrl+C para cerrar)`); });
