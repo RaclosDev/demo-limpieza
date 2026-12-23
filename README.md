@@ -1,3 +1,18 @@
-# demo-limpieza
+# Web para una empresa de limpieza
 
-Boceto de web para una empresa de limpieza. Datos, precios, reseñas y fotos de ejemplo (fotos de Unsplash).
+Web de presentación de una página, pensada para el móvil. Lo publicado es una **demostración con datos, reseñas y fotos de ejemplo**.
+
+- **Para convertirla en la web de un negocio:** [RELLENAR.md](RELLENAR.md)
+- **Letra, iconos y fotos:** [LICENCIAS.md](LICENCIAS.md)
+
+| Orden | Qué hace |
+|---|---|
+| `npm run ver` | Enseña la web con lo que haya en `datos.js` |
+| `npm run ver:plantilla` | La enseña vacía, con los huecos marcados |
+| `npm run ver:ejemplo` | La enseña terminada, con datos inventados |
+| `npm run comprobar` | Dice qué falta y qué está mal |
+| `npm run construir` | La deja lista en `salida/` |
+| `npm run construir:demo` | Actualiza la demostración de `docs/` |
+| `npm test` | Pasa las pruebas |
+
+`datos.js` y `fotos/` son del negocio, `ejemplo/` es la demostración y `motor/` monta la página.
