@@ -6,7 +6,7 @@ Todo se escribe en **`datos.js`** y las fotos van en la carpeta **`fotos`**. No 
 
 1. Instala [Node](https://nodejs.org), la versión LTS.
 2. Abre una terminal en esta carpeta y escribe `npm install`.
-3. Escribe `npm run ver` y abre http://localhost:5450. La primera vez con fotos nuevas tarda un poco: las está preparando. Verás la plantilla: **lo rayado es lo que falta**. Al guardar `datos.js`, recarga y ya está.
+3. Escribe `npm run ver` y abre http://localhost:5450. La primera vez con fotos nuevas tarda un poco: las está preparando. Verás la plantilla: **lo rayado es lo que falta**. Al guardar `datos.js`, recarga: puede tardar unos segundos en salir.
 
 Para ver cómo queda terminada, con datos inventados: `npm run ver:ejemplo`.
 
