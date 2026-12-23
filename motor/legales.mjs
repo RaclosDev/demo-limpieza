@@ -9,7 +9,7 @@ export function legales(C, { css, web }) {
   // En la demostración los datos no enlazan a nadie
   const correo = C.prueba ? t(D.contacto.correo) : `<a ${C.enlace('correo')}>${t(D.contacto.correo)}</a>`;
   const tel = (v, que) => (C.prueba ? t(v) : `<a ${C.enlace(que)}>${t(v)}</a>`);
-  const quien = `<ul><li>Titular: ${t(F.titular)}</li><li>NIF: ${t(F.nif)}</li><li>Domicilio: ${t(F.domicilio)}</li><li>Correo: ${correo}</li>${C.conTel ? `<li>Teléfono: ${tel(D.contacto.telefono, 'telefono')}</li>` : hay(D.contacto.whatsapp) ? `<li>WhatsApp: ${tel(D.contacto.whatsapp, 'whatsapp')}</li>` : ''}${hay(F.registro) ? `<li>Registro: ${t(F.registro)}</li>` : ''}</ul>`;
+  const quien = `<ul><li>Titular: ${t(F.titular)}</li><li>NIF: ${t(F.nif)}</li><li>Domicilio: ${t(F.domicilio)}</li><li>Correo: ${correo}</li>${C.conTel ? `<li>Teléfono: ${tel(D.contacto.telefono, 'telefono')}</li>` : ''}${C.wa && C.wa !== C.tl ? `<li>WhatsApp: ${tel(D.contacto.whatsapp, 'whatsapp')}</li>` : ''}${hay(F.registro) ? `<li>Registro: ${t(F.registro)}</li>` : ''}</ul>`;
   const wa = C.canal === 'whatsapp', P = D.precios;
   const redes = Object.entries(D.redes).filter(([, v]) => hay(v)).map(([k]) => ({ instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok' })[k]);
   const fuera = [...(wa ? ['WhatsApp'] : []), ...(D.resenas.length && (hay(D.google.ficha) || hay(D.google.escribir) || C.P) ? ['Google'] : []), ...redes];
