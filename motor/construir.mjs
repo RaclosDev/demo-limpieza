@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import sharp from 'sharp';
 import base from './base.mjs';
 import { preparar, Hueco, vacio } from './esquema.mjs';
-import { comprobar, cargar, informe } from './comprobar.mjs';
+import { comprobar, comprobarFotos, cargar, informe } from './comprobar.mjs';
 import { Fotos } from './fotos.mjs';
 import { contexto, pagina, foco, esc } from './plantilla.mjs';
 import { legales } from './legales.mjs';
@@ -23,7 +23,7 @@ export async function construir({ modo: pedido, destino, datos, fotos: carpeta, 
   const crudo = modo === 'ejemplo' ? ejemplo : propio;
   carpeta ??= modo === 'ejemplo' ? path.join(RAIZ, 'ejemplo/fotos') : process.env.FOTOS ? path.resolve(process.env.FOTOS) : path.join(RAIZ, 'fotos');
   if (modo !== 'ejemplo') {
-    const r = comprobar(crudo, { fotos: carpeta, ejemplo });
+    const r = await comprobarFotos(crudo, comprobar(crudo, { fotos: carpeta, ejemplo }), carpeta);
     if (modo === 'definitiva' && !r.lista) throw new Error('No se publica: faltan cosas.\n' + informe(r));
     if (r.mal.length) throw new Error('Hay datos que corregir.\n' + informe({ ...r, falta: [], opcional: [], aviso: [] }));
   }

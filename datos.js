@@ -52,7 +52,8 @@ export default {
     dias: [], // ['lunes', 'martes', 'miércoles', 'jueves', 'viernes']
     franjas: [
       // { nombre: 'Mañana', desde: '9:30', hasta: '13', dias: [] },
-      // Si una franja es solo de algunos días, dilo en dias: ['sábado']. Vacío vale para todos
+      // Si una franja es solo de algunos días, dilo en dias: ['sábado']. Vacío vale para todos.
+      // Un turno de noche se escribe tal cual: desde '22' hasta '6'
       { nombre: '', desde: '', hasta: '', dias: [] },
     ],
     festivos: [], // los de tu comunidad y tu municipio, día-mes: ['15-5', '9-11']. Los nacionales ya se quitan solos

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import sharp from 'sharp';
-import { comprobar, telefono, numero, hora, nifOk, cargar } from '../motor/comprobar.mjs';
+import { comprobar, comprobarFotos, telefono, numero, hora, nifOk, cargar } from '../motor/comprobar.mjs';
 import { diasTexto } from '../motor/plantilla.mjs';
 import { construir } from '../motor/construir.mjs';
 import { CAMPOS, esCampo } from '../motor/esquema.mjs';
@@ -18,7 +18,7 @@ const monta = async (c, modo) => { const destino = path.join(fs.mkdtempSync(path
 test('teléfonos, números, horas y NIF', () => {
   assert.equal(telefono('612 345 678'), '34612345678'); assert.equal(telefono('+34 612-345-678'), '34612345678'); assert.equal(telefono('0034612345678'), '34612345678');
   for (const x of ['+34 612 345 67', '12345', '512345678', 'llámame', '']) assert.equal(telefono(x), '');
-  assert.equal(numero('14,50'), 14.5); assert.equal(numero('15 €'), 15); assert.ok(Number.isNaN(numero('quince')));
+  assert.equal(numero('14,50'), 14.5); assert.equal(numero('15 €'), 15); assert.equal(numero('1.250'), 1250); assert.equal(numero('1.250,50'), 1250.5); assert.equal(numero('16.50'), 16.5); assert.ok(Number.isNaN(numero('quince')));
   assert.equal(hora('9:30'), 9.5); assert.ok(Number.isNaN(hora('27')));
   assert.ok(nifOk('12345678Z') && nifOk('X1234567L') && nifOk('A58818501')); assert.ok(!nifOk('12345678A') && !nifOk('00000000X'));
 });
@@ -51,6 +51,15 @@ test('avisa de lo que está mal con palabras claras', () => {
 test('detecta una foto del ejemplo aunque se le cambie el nombre', () => {
   fs.copyFileSync('ejemplo/fotos/portal.jpg', path.join(fotos, 'mia.jpg'));
   assert.match(revisa({ portada: { ...negocio().portada, foto: 'mia.jpg' } }).mal.join(), /foto del ejemplo/);
+});
+test('avisa de fotos dañadas, pequeñas y de lo que no se va a ver', async () => {
+  fs.writeFileSync(path.join(fotos, 'rota.jpg'), 'no soy una foto'); await sharp({ create: { width: 200, height: 140, channels: 3, background: '#777' } }).jpeg().toFile(path.join(fotos, 'mini.jpg'));
+  const con = foto => comprobarFotos(negocio({ portada: { ...negocio().portada, foto } }), revisa({ portada: { ...negocio().portada, foto } }), fotos);
+  const a = await con('rota.jpg'); assert.ok(!a.lista); assert.match(a.mal.join(), /portada\.foto.*rota\.jpg.*no se puede abrir/);
+  const b = await con('mini.jpg'); assert.ok(b.lista); assert.match(b.aviso.join(), /200 × 140/);
+  assert.match(revisa({ portada: { ...negocio().portada, encuadre: 'izquierda' } }).mal.join(), /porcentajes/);
+  assert.match(revisa({ precios: { porHora: [], fijos: [], frecuencias: ['Semanal'], condiciones: ['IVA incluido'] } }).aviso.join(), /frecuencias no sale[\s\S]*condiciones no sale/);
+  assert.ok(revisa({ horario: { dias: ['lunes'], franjas: [{ nombre: 'Noche', desde: '22', hasta: '6', dias: [] }], festivos: [] } }).lista);
 });
 test('la definitiva: enlaces de verdad, datos para Google y ni un resto', async () => {
   const { html, salida } = await monta();

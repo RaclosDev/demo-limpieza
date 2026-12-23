@@ -18,7 +18,7 @@ const lee = (o, r) => r.split('.').reduce((x, k) => x?.[k], o);
 const cifras = s => String(s).replace(/\D/g, '');
 const huella = f => crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex');
 
-export const numero = v => { const t = String(v).replace(/\s|€/g, ''); return /^\d+([.,]\d{1,2})?$/.test(t) ? Number(t.replace(',', '.')) : NaN; };
+export const numero = v => { let t = String(v).replace(/\s|€/g, ''); if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t)) t = t.replace(/\./g, ''); return /^\d+([.,]\d{1,2})?$/.test(t) ? Number(t.replace(',', '.')) : NaN; };
 export const hora = v => { const m = /^(\d{1,2})(?:[:.](\d{2}))?$/.exec(String(v).trim()); return m && +m[1] <= 24 && +(m[2] ?? 0) < 60 && !(+m[1] === 24 && +(m[2] ?? 0)) ? +m[1] + (m[2] ? m[2] / 60 : 0) : NaN; };
 /** 612 345 678 → 34612345678. Vacío si no parece un teléfono. */
 export const telefono = v => { const t = String(v).trim(), n = cifras(t); if (/[^\d\s+().-]/.test(t)) return ''; if (/^(\+|00)/.test(t)) { const i = t.startsWith('+') ? n : n.slice(2); return (i.startsWith('34') ? /^34[6-9]\d{8}$/.test(i) : i.length >= 9 && i.length <= 15) ? i : ''; } return /^[6-9]\d{8}$/.test(n) ? '34' + n : ''; };
@@ -62,6 +62,7 @@ export function comprobar(D, { fotos = path.join(RAIZ, 'fotos'), ejemplo = null,
       case 'estrellas': if (!/^[1-5]$/.test(t)) mal.push(`${ruta}: «${t}» tiene que ser un número entero del 1 al 5.`); break;
       case 'hora': if (Number.isNaN(hora(t))) mal.push(`${ruta}: «${t}» no es una hora. Ejemplos: '9' o '9:30'.`); break;
       case 'fecha': if (!fecha(t)) mal.push(`${ruta}: «${t}» no es una fecha. Escribe año y mes: '2026-11'.`); else if (fecha(t) > Date.now()) mal.push(`${ruta}: «${t}» está en el futuro.`); break;
+      case 'encuadre': if (!/^(100|\d{1,2})%\s+(100|\d{1,2})%$/.test(t)) mal.push(`${ruta}: «${t}» se escribe con dos porcentajes: '0% 50%' izquierda, '50% 50%' centro, '100% 50%' derecha.`); break;
       case 'si': if (typeof v !== 'boolean') mal.push(`${ruta}: escribe true o false, sin comillas.`); break;
       case 'foto': case 'video': {
         const f = path.resolve(fotos, t);
@@ -106,9 +107,18 @@ export function comprobar(D, { fotos = path.join(RAIZ, 'fotos'), ejemplo = null,
   franjas.forEach((f, i) => { dias(f.dias, `horario.franjas (${i + 1}).dias`); lista(f.dias).filter(d => DIAS.includes(String(d).toLowerCase()) && !abiertos.includes(String(d).toLowerCase())).forEach(d => mal.push(`horario.franjas (${i + 1}).dias: «${d}» no está en horario.dias.`)); });
   if (franjas.length) abiertos.filter(d => DIAS.includes(d) && !franjas.some(f => vacio(f.dias) || lista(f.dias).some(x => String(x).toLowerCase() === d))).forEach(d => mal.push(`horario: el ${d} se trabaja, pero ninguna franja lo incluye.`));
   (Array.isArray(D.horario?.festivos) ? D.horario.festivos : []).forEach(d => { const m = /^(\d{1,2})-(\d{1,2})$/.exec(d); if (!m || new Date(2024, m[2] - 1, +m[1]).getMonth() !== m[2] - 1 || +m[1] < 1) mal.push(`horario.festivos: «${d}» tiene que ser día-mes, como '15-5'.`); });
-  lista(D.horario?.franjas).forEach((f, i) => { if (f && hora(f.desde) >= hora(f.hasta)) mal.push(`horario.franjas (${i + 1}): empieza a las ${f.desde} y acaba a las ${f.hasta}.`); });
+  lista(D.horario?.franjas).forEach((f, i) => { const a = hora(f?.desde), z = hora(f?.hasta); if (f && a >= z && !(a >= 18 && z <= 12)) // de noche puede acabar al día siguiente
+      mal.push(`horario.franjas (${i + 1}): empieza a las ${f.desde} y acaba a las ${f.hasta}.`); });
   lista(D.precios?.porHora).forEach((p, i) => { if (p && numero(p.maximo) > 12) mal.push(`precios.porHora (${i + 1}): la calculadora llega hasta 12 horas.`); if (p && !vacio(p.nombre) && numero(p.minimo) > numero(p.maximo)) mal.push(`precios.porHora (${i + 1}): el mínimo de horas es mayor que el máximo.`); if (p && [p.minimo, p.maximo].some(x => !vacio(x) && !Number.isInteger(numero(x)))) mal.push(`precios.porHora (${i + 1}): el mínimo y el máximo son horas enteras.`); });
   if (!vacio(D.fiscal?.nif) && !nifOk(D.fiscal.nif)) mal.push(`fiscal.nif: «${D.fiscal.nif}» no es un NIF correcto.`);
+  // Cosas rellenadas que no se van a ver
+  const lleno = x => lista(x).some(o => (typeof o === 'object' ? !fichaVacia(o, 'precios') : !vacio(o))), pr = D.precios ?? {};
+  if (lleno(pr.frecuencias) && !lleno(pr.porHora)) aviso.push('precios.frecuencias no sale: necesita algún precio por hora.');
+  else if (lista(pr.frecuencias).filter(x => !vacio(x)).length === 1) aviso.push('precios.frecuencias no sale: con una sola no hay nada que elegir.');
+  if (lleno(pr.condiciones) && !lleno(pr.porHora) && !lleno(pr.fijos)) aviso.push('precios.condiciones no sale: no hay ningún precio.');
+  if (franjas.length && !abiertos.length) aviso.push('horario.franjas no sale: faltan los días en horario.dias.');
+  const sv = lista(D.servicios).filter(x => x && !vacio(x.nombre)), sinFoto = sv.filter(x => vacio(x.foto));
+  if (sinFoto.length && sinFoto.length < sv.length) aviso.push(`Hay servicios con foto y otros sin ella (${sinFoto.map(x => x.nombre).join(', ')}). Queda mejor si todos la llevan.`);
   if (D.legal?.revisado !== true) falta.push('legal.revisado (alguien tiene que leer los textos legales y ponerlo en true)');
   BLOQUES.forEach(r => { const v = lee(D, r); if (vacio(v) || (Array.isArray(v) && typeof v[0] === 'object' && v.every(o => fichaVacia(o, r)))) opcional.push(r); });
   if (lista(D.confianza).length > 4) mal.push('confianza: como mucho 4 frases.');
@@ -116,6 +126,24 @@ export function comprobar(D, { fotos = path.join(RAIZ, 'fotos'), ejemplo = null,
   if (D.web?.saleEnGoogle !== true) aviso.push('La web lleva la etiqueta que impide que salga en Google. Al publicarla de verdad, pon web.saleEnGoogle en true.');
   if (lista(D.precios?.porHora).some(p => p && !vacio(p.precio)) && !lista(D.precios?.condiciones).some(x => /iva/i.test(x))) aviso.push('Hay precios y ninguna condición dice si llevan IVA. A particulares hay que darlos con IVA incluido.');
   return { falta, mal, opcional, aviso, lista: !falta.length && !mal.length };
+}
+
+const MINIMOS = { 'portada.foto': 1600, 'textos.resenasFoto': 1200, servicios: 800, pasos: 800, trabajos: 900, equipo: 500 };
+/** Abre las fotos de verdad: avisa de las dañadas y de las demasiado pequeñas. */
+export async function comprobarFotos(D, r, fotos = path.join(RAIZ, 'fotos')) {
+  const { default: sharp } = await import('sharp');
+  const l = x => (Array.isArray(x) ? x : []);
+  const todas = [['marca.logo', D.marca?.logo], ['portada.foto', D.portada?.foto], ['textos.resenasFoto', D.textos?.resenasFoto], ...['servicios', 'pasos', 'trabajos', 'equipo'].flatMap(k => l(D[k]).map((o, i) => [`${k} (${i + 1}).foto`, o?.foto]))];
+  for (const [ruta, n] of todas) {
+    if (typeof n !== 'string' || vacio(n) || r.mal.some(m => m.startsWith(ruta + ':'))) continue;
+    try {
+      const m = await sharp(path.join(fotos, n.trim())).metadata(); await sharp(path.join(fotos, n.trim())).resize(16).toBuffer();
+      const pide = MINIMOS[ruta] ?? MINIMOS[ruta.split(' ')[0]], lado = Math.max(m.width, m.height);
+      if (pide && lado < pide) r.aviso.push(`${ruta}: «${n}» es pequeña (${m.width} × ${m.height}) y se verá borrosa. Busca una de al menos ${pide} de lado largo.`);
+    } catch { r.mal.push(`${ruta}: «${n}» no se puede abrir. Está dañada o no es una foto de verdad; vuelve a guardarla como .jpg.`); }
+  }
+  r.lista = !r.falta.length && !r.mal.length;
+  return r;
 }
 export const nombre = r => (NOMBRES[r] ? `${NOMBRES[r]}  →  ${r}` : r);
 
@@ -148,7 +176,7 @@ if (process.argv[1] && import.meta.filename === path.resolve(process.argv[1])) {
   try {
     const D = await cargar();
     if (D.modo === 'ejemplo') { console.log('\ndatos.js está en modo «ejemplo»: enseña los datos inventados. Para la web de verdad, cambia modo a «definitiva».'); }
-    const r = comprobar(D, { fotos: process.env.FOTOS || undefined, ejemplo: await cargar('ejemplo') });
+    const r = await comprobarFotos(D, comprobar(D, { fotos: process.env.FOTOS || undefined, ejemplo: await cargar('ejemplo') }), process.env.FOTOS || undefined);
     console.log(informe(r)); process.exitCode = r.lista && D.modo !== 'ejemplo' ? 0 : 1;
   } catch (e) { console.error('\n✗ ' + e.message); process.exitCode = 1; }
 }

@@ -11,7 +11,7 @@ const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
 const hay = v => v instanceof Hueco || Boolean(v && String(v).trim());
 const mayus = s => s && s[0].toUpperCase() + s.slice(1);
 const lista = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l.at(-1);
-export const euros = n => Number.isNaN(n) ? '00 €' : n.toLocaleString('es-ES', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }) + ' €';
+export const euros = n => Number.isNaN(n) ? '00\u00a0€' : n.toLocaleString('es-ES', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }) + '\u00a0€';
 
 export function diasTexto(dias) {
   const orden = [1, 2, 3, 4, 5, 6, 0], n = orden.filter(d => dias.some(x => String(x).toLowerCase() === DIAS[d])), pos = n.map(d => orden.indexOf(d));
@@ -92,7 +92,7 @@ function precios(C) {
   const calc = h.length ? `<form class="bx" id="calc">${h.length > 1 ? `<fieldset><legend>¿Qué limpiamos?</legend><div class="op${h.length > 3 ? ' va' : ''}">${h.map((p, i) => `<label><input type="radio" name="q" value="${i}"${i ? '' : ' checked'}><span>${t(p.nombre)}</span></label>`).join('')}</div></fieldset>` : ''}
 <fieldset><legend>¿Cuántas horas?</legend><div class="op hs">${Array.from({ length: max - min + 1 }, (_, i) => min + i).map(x => `<label${x < a0 || x > a1 ? ' hidden' : ''}><input type="radio" name="h" value="${x}"${x === ini ? ' checked' : ''}><span>${x}</span></label>`).join('')}</div></fieldset>
 ${q.length > 1 ? `<fieldset><legend>¿Cada cuánto?</legend><div class="op va">${q.map((x, i) => `<label><input type="radio" name="c" value="${esc(x)}"${i ? '' : ' checked'}><span>${t(x)}</span></label>`).join('')}</div></fieldset>` : ''}
-<div class="tt"><output id="total">${n(a.precio) ? euros(n(a.precio) * ini) : t(new Hueco('00 €'))}</output><p id="detalle">${ini} ${ini === 1 ? 'hora' : 'horas'} a ${euros(n(a.precio) || NaN)} la hora</p>${C.cita ? `<a class="btn k" id="reservar" href="#contacto"><span>Elegir día</span><b>${FLECHA}</b></a>` : C.boton('Pedir estas horas', { clase: 'k', id: 'reservar' })}</div></form><ul class="fj nj" aria-label="Precio por hora">${h.map(p => `<li><h3>${t(p.nombre)}</h3><span>${n(p.precio) ? euros(n(p.precio)) : '00 €'} la hora</span></li>`).join('')}</ul>` : '';
+<div class="tt"><output id="total" style="--c:${n(a.precio) ? euros(n(a.precio) * ini).length : 5}">${n(a.precio) ? euros(n(a.precio) * ini) : t(new Hueco('00 €'))}</output><p id="detalle">${ini} ${ini === 1 ? 'hora' : 'horas'} a ${euros(n(a.precio) || NaN)} la hora</p>${C.cita ? `<a class="btn k" id="reservar" href="#contacto"><span>Elegir día</span><b>${FLECHA}</b></a>` : C.boton('Pedir estas horas', { clase: 'k', id: 'reservar' })}</div></form><ul class="fj nj" aria-label="Precio por hora">${h.map(p => `<li><h3>${t(p.nombre)}</h3><span>${n(p.precio) ? euros(n(p.precio)) : '00 €'} la hora</span></li>`).join('')}</ul>` : '';
   const f = fijos.length ? `<ul class="fj">${fijos.map(p => `<li><div><h3>${t(p.nombre)}</h3>${hay(p.nota) ? `<p>${t(p.nota)}</p>` : ''}</div><span>${p.desde === true || p.precio instanceof Hueco ? '<small>Desde</small> ' : ''}${p.precio instanceof Hueco ? t(new Hueco('00 €')) : euros(n(p.precio))}</span></li>`).join('')}</ul>` : '';
   const co = c.length ? `<ul class="cd">${c.map(x => `<li>${t(x)}</li>`).join('')}</ul>` : '';
   const cab = h.length ? cabecera(C.D.textos.precios, h.length === 1 && C.D.textos.preciosNota === base.textos.preciosNota ? 'Elige cuántas horas. El total sale al momento.' : C.D.textos.preciosNota) : cabecera(['Precios'], '');
@@ -132,7 +132,7 @@ function contacto(C) {
 
 /* ── Datos para Google: solo en la definitiva y solo lo que se ha rellenado ── */
 export function datosGoogle(C, url) {
-  const { D } = C, f = D.horario.franjas.map(x => [hora(x.desde), hora(x.hasta), x]).filter(([a, b]) => a < b), hh = h => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round(h % 1 * 60)).padStart(2, '0')}`;
+  const { D } = C, f = D.horario.franjas.map(x => [hora(x.desde), hora(x.hasta), x]).filter(([a, b]) => a !== b), hh = h => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round(h % 1 * 60)).padStart(2, '0')}`;
   const EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const deFranja = x => (x.dias.length ? x.dias : D.horario.dias).map(d => EN[DIAS.indexOf(String(d).toLowerCase())]);
   const o = {

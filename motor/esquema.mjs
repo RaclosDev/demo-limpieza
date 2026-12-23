@@ -4,7 +4,7 @@ const c = (hueco, nivel = 'opcional', tipo = 'texto') => ({ hueco, nivel, tipo }
 
 export const CAMPOS = {
   marca: { nombre: c('Nombre de la empresa', 'falta'), logo: c('', 'opcional', 'foto') },
-  portada: { frase: c('', 'falta', 'lineas'), subtitulo: c('Qué limpiáis y en qué zona', 'falta'), foto: c('Foto de portada, horizontal', 'opcional', 'foto'), encuadre: c('') },
+  portada: { frase: c('', 'falta', 'lineas'), subtitulo: c('Qué limpiáis y en qué zona', 'falta'), foto: c('Foto de portada, horizontal', 'opcional', 'foto'), encuadre: c('', 'opcional', 'encuadre') },
   contacto: { whatsapp: c('000 000 000', 'opcional', 'telefono'), telefono: c('000 000 000', 'opcional', 'telefono'), correo: c('correo@empresa.es', 'falta', 'correo'), direccion: c(''), mensaje: c('') },
   confianza: c('Algo cierto que dé confianza', 'opcional', 'lista'),
   zonas: c('Zona', 'falta', 'lista'),
