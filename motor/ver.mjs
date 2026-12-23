@@ -8,7 +8,15 @@ import { construir } from './construir.mjs';
 const RAIZ = path.resolve(import.meta.dirname, '..'), puerto = Number(process.env.PUERTO || 5450), modo = process.argv[2];
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.mp4': 'video/mp4', '.webm': 'video/webm' };
 let carpeta = '', error = 'Preparando la web. Recarga en unos segundos.';
-const monta = async () => { try { carpeta = (await construir({ modo })).salida; error = ''; } catch (e) { error = e.message; console.error('\n✗ ' + e.message); } };
+let ocupado = false, pendiente = false;
+// Un montaje cada vez: si se guarda mientras tanto, se repite al acabar
+const monta = async () => {
+  if (ocupado) { pendiente = true; return; }
+  ocupado = true;
+  do { pendiente = false; await una(); } while (pendiente);
+  ocupado = false;
+};
+const una = async () => { try { carpeta = (await construir({ modo })).salida; error = ''; } catch (e) { error = e.message; console.error('\n✗ ' + e.message); } };
 let t; const otra = () => { clearTimeout(t); t = setTimeout(monta, 250); };
 for (const v of [process.env.DATOS || 'datos.js', process.env.FOTOS || 'fotos', 'ejemplo', 'motor/estilos.css', 'motor/pagina.js']) if (fs.existsSync(path.resolve(RAIZ, v))) fs.watch(path.resolve(RAIZ, v), otra);
 http.createServer((q, r) => {

@@ -11,7 +11,7 @@ const mensaje=(a,m)=>{const x=(C.saludo+' '+m).replace(/\u00a0/g,' ');if(C.prueb
 
 /* contacto siempre a la vista: la barra sale cuando no se ve ni el botón de la portada ni el del cierre */
 {const d=$('.dock');let h=true;const v=new Set,u=()=>d.classList.toggle('on',!h&&!v.size);
-const o=new IntersectionObserver(es=>{es.forEach(e=>v[e.isIntersecting?'add':'delete'](e.target));h=false;u()},{threshold:.95});$$('.hero .btn,#pedir').forEach(e=>o.observe(e))}
+const o=new IntersectionObserver(es=>{es.forEach(e=>v[e.intersectionRatio>=.35?'add':'delete'](e.target));h=false;u()},{threshold:[0,.35,.7]});$$('.hero .btn,#pedir').forEach(e=>o.observe(e))}
 
 /* menú */
 {const m=$('#menu');let t=0;$('#abrir').onclick=()=>{t=Date.now();m.showModal()};$('#cerrar').onclick=()=>Date.now()-t>400&&m.close();$$('nav a',m).forEach(a=>a.addEventListener('click',()=>m.close()));wide.addEventListener('change',()=>m.open&&m.close())}
@@ -49,7 +49,7 @@ F.forEach(a=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)
 
 /* precio, día y horario acaban en un solo mensaje */
 {const f=$('#calc'),dy=$('#dy'),hr=$('#hr'),b=$('#pedir'),hq=$('#horas'),R=$('#reservar'),eur=n=>n.toLocaleString('es-ES',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+'\u00a0€';let horas='',cita=()=>{};
-if(f){const o=$('#total'),q=()=>C.precios[f.q?+f.q.value:0],cu=()=>f.h.value==1?'1 hora':f.h.value+' horas',txt=()=>{const{n,p}=q();return`${n}, ${cu()}${p?` (${eur(p*f.h.value)})`:''}${f.c?', '+f.c.value.toLowerCase():''}`},guarda=()=>{horas=txt();$$('[data-pide]').forEach(a=>mensaje(a,`Quería pedir presupuesto. Para: ${horas}.`));if(!hq)return mensaje(R,`Me interesa: ${horas}.`);hq.hidden=false;$('span',hq).textContent=horas;cita()};let val=q().p*f.h.value,raf;const pinta=v=>{o.textContent=eur(v);o.style.setProperty('--c',eur(q().p*f.h.value).length)};
+if(f){const o=$('#total'),q=()=>C.precios[f.q?+f.q.value:0],cu=()=>f.h.value==1?'1 hora':f.h.value+' horas',txt=()=>{const{n,p}=q();return`${n}, ${cu()}${p?` (${eur(p*f.h.value)})`:''}${f.c?', '+f.c.value.toLowerCase():''}`},guarda=()=>{horas=txt();$$('[data-pide]').forEach(a=>mensaje(a,`Quería pedir presupuesto. Para: ${horas}.`));if(!hq)return[R,b].forEach(a=>mensaje(a,`Quería pedir presupuesto. Para: ${horas}.`));hq.hidden=false;$('span',hq).textContent=horas;cita()};let val=q().p*f.h.value,raf;const pinta=v=>{o.textContent=eur(v);o.style.setProperty('--c',eur(q().p*f.h.value).length)};
 const cabe=()=>{const[a,z]=q().r,l=$$('[name=h]',f);l.forEach(i=>i.parentNode.hidden=+i.value<a||+i.value>z);const v=+f.h.value,n=Math.min(Math.max(v,a),z);if(n!=v)l.find(i=>+i.value==n).checked=true};
 f.addEventListener('change',()=>{cabe();guarda();const{p}=q();if(!p)return;const a=val,z1=p*f.h.value;$('#detalle').textContent=`${cu()} a ${eur(p)} la hora`;cancelAnimationFrame(raf);let t0;const k=n=>{t0??=n;const z=calm?1:Math.min((n-t0)/450,1);val=z<1?Math.round(a+(z1-a)*(1-(1-z)**4)):z1;pinta(val);if(z<1)raf=requestAnimationFrame(k)};raf=requestAnimationFrame(k)});f.onsubmit=e=>e.preventDefault();
 /* al volver atrás, el navegador recuerda lo marcado: el total se pone al día */
