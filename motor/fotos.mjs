@@ -52,9 +52,11 @@ export class Fotos {
     }).join('');
   }
 
-  async guardar(destino) {
+  async guardar(destino, avisa) {
     fs.mkdirSync(CACHE, { recursive: true }); fs.mkdirSync(destino, { recursive: true });
     const cola = [...this.pedidos]; let nuevas = 0;
+    const porHacer = cola.filter(([a]) => !fs.existsSync(path.join(CACHE, a))).length;
+    if (porHacer && avisa) avisa(porHacer);
     const uno = async () => {
       for (let t; (t = cola.shift());) {
         const [archivo, p] = t, c = path.join(CACHE, archivo);

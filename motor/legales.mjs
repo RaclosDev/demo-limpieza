@@ -5,13 +5,13 @@ import { FLECHA } from './iconos.mjs';
 export function legales(C, { css, web }) {
   const { D } = C, F = D.fiscal, hay = v => String(v ?? '').trim();
   const pag = (archivo, titulo, cuerpo) => [archivo, `${cabeza(C, { titulo: `${titulo} · ${D.marca.nombre}`, descripcion: `${titulo} de ${D.marca.nombre}.`, url: web ? web + archivo : '', css, indexar: false })}
-<body class="tx">${cinta(C)}<div class="cab"><a href="${C.base}index.html">${marca(C)}</a></div><main><h1>${titulo}</h1>${C.prueba || D.legal.revisado !== true ? '<p class="avd">Borrador. Hay que revisar este texto antes de publicar la web.</p>' : ''}${cuerpo}<a class="btn k" href="${C.base}index.html"><span>Volver a la web</span><b>${FLECHA}</b></a></main></body></html>`];
+<body class="tx">${cinta(C)}<header class="cab"><a href="${C.base}index.html">${marca(C)}</a></header><main><h1>${titulo}</h1>${C.prueba || D.legal.revisado !== true ? '<p class="avd">Borrador. Hay que revisar este texto antes de publicar la web.</p>' : ''}${cuerpo}<a class="btn k" href="${C.base}index.html"><span>Volver a la web</span><b>${FLECHA}</b></a></main></body></html>`];
   const quien = `<ul><li>Titular: ${t(F.titular)}</li><li>NIF: ${t(F.nif)}</li><li>Domicilio: ${t(F.domicilio)}</li><li>Correo: ${t(D.contacto.correo)}</li>${C.conTel ? `<li>Teléfono: ${t(D.contacto.telefono)}</li>` : ''}${hay(F.registro) ? `<li>Registro: ${t(F.registro)}</li>` : ''}</ul>`;
   const wa = C.canal === 'whatsapp';
   const L = [
     pag('aviso-legal.html', 'Aviso legal', `<h2>Quién está detrás de esta web</h2>${quien}
 <h2>Para qué sirve</h2><p>Esta web presenta los servicios de ${t(D.marca.nombre)} y las formas de contacto. Desde aquí no se contrata ni se paga nada: pedir presupuesto es solo el primer contacto y no obliga a nada.</p>
-<h2>Precios</h2><p>Los precios que aparecen son orientativos. El precio final se acuerda antes de empezar cada trabajo.</p>
+<h2>Precios</h2><p>El total de la calculadora corresponde a las horas elegidas. Si el trabajo necesita más o menos tiempo, el precio se acuerda antes de empezar. Los precios que empiezan por «Desde» dependen de cada caso.</p>
 <h2>Textos y fotos</h2><p>Los textos, las fotos y el diseño no se pueden copiar ni usar en otros sitios sin permiso.</p>
 <h2>Enlaces</h2><p>Hay enlaces a otras webs, como Google${wa ? ' o WhatsApp' : ''}. Lo que ocurre en ellas depende de esas empresas.</p>
 <h2>Ley aplicable</h2><p>Se aplica la ley española. Si eres consumidor, los juzgados competentes son los que marque la ley para tu domicilio.</p>`),
@@ -27,6 +27,6 @@ export function legales(C, { css, web }) {
   const abs = web || './';
   const C4 = { ...C, base: abs };
   L.push(['404.html', `${cabeza(C4, { titulo: `Página no encontrada · ${D.marca.nombre}`, descripcion: 'Esta página no existe.', url: '', css: css.replaceAll('url(letra', `url(${abs}letra`), indexar: false })}
-<body class="tx"><div class="cab"><a href="${esc(abs)}">${marca(C4)}</a></div><main><h1>Aquí no hay nada.</h1><p style="margin-top:1rem">Esta página no existe o ha cambiado de sitio.</p><a class="btn k" href="${esc(abs)}"><span>Ir a la portada</span><b>${FLECHA}</b></a></main></body></html>`]);
+<body class="tx"><header class="cab"><a href="${esc(abs)}">${marca(C4)}</a></header><main><h1>Aquí no hay nada.</h1><p style="margin-top:1rem">Esta página no existe o ha cambiado de sitio.</p><a class="btn k" href="${esc(abs)}"><span>Ir a la portada</span><b>${FLECHA}</b></a></main></body></html>`]);
   return L;
 }

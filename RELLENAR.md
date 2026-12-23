@@ -6,7 +6,7 @@ Todo se escribe en **`datos.js`** y las fotos van en la carpeta **`fotos`**. No 
 
 1. Instala [Node](https://nodejs.org), la versión LTS.
 2. Abre una terminal en esta carpeta y escribe `npm install`.
-3. Escribe `npm run ver` y abre http://localhost:5450. Verás la plantilla: **lo rayado es lo que falta**. Al guardar `datos.js`, recarga y ya está.
+3. Escribe `npm run ver` y abre http://localhost:5450. La primera vez con fotos nuevas tarda un poco: las está preparando. Verás la plantilla: **lo rayado es lo que falta**. Al guardar `datos.js`, recarga y ya está.
 
 Para ver cómo queda terminada, con datos inventados: `npm run ver:ejemplo`.
 
@@ -38,7 +38,7 @@ Sigue el orden de `datos.js`. Cada apartado lleva al lado un ejemplo de cómo se
 | `confianza` | Hasta 4 frases ciertas que podáis demostrar (seguro, siempre la misma persona…) | No sale la franja |
 | `contacto` | WhatsApp, teléfono, correo | Sin WhatsApp, los botones llaman |
 | `zonas` | Dónde trabajáis | Con una sola, no sale el bloque de zonas |
-| `horario` | Días, franjas y festivos locales | No sale el selector de día |
+| `horario` | Días, franjas y festivos locales. Si el sábado solo hay mañanas, ponlo en `dias` de cada franja | No sale el selector de día |
 | `servicios` | Nombre, frase y foto | Sin fotos sale como lista |
 | `precios` | Por hora, fijos y condiciones | No sale el bloque |
 | `trabajos` | Foto, título y estancia | No sale la galería |

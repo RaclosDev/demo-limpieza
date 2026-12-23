@@ -10,9 +10,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-aviso]');i
 const mensaje=(a,m)=>{const x=C.saludo+' '+m;if(C.prueba){if(C.canal=='telefono')return;a.dataset.aviso=`Aquí se abrirá ${C.canal=='whatsapp'?'WhatsApp':'un correo'} con: «${x}»`}else if(C.canal=='whatsapp')a.href=`https://wa.me/${C.wa}?text=${encodeURIComponent(x)}`;else if(C.canal=='correo')a.href=`mailto:${C.correo}?subject=${encodeURIComponent('Consulta desde la web')}&body=${encodeURIComponent(x)}`};
 
 /* barra fija: fuera de la portada y del cierre */
-{const d=$('.dock');let h=true,f=false;const u=()=>d.classList.toggle('on',!h&&!f);
+{const d=$('.dock');let h=true;const v=new Set,u=()=>d.classList.toggle('on',!h&&!v.size);
 new IntersectionObserver(([e])=>{h=e.isIntersecting;u()},{threshold:.15}).observe($('.hero'));
-new IntersectionObserver(([e])=>{f=e.isIntersecting;u()},{threshold:.1}).observe($('#pedir'))}
+const o=new IntersectionObserver(es=>{es.forEach(e=>v[e.isIntersecting?'add':'delete'](e.target));u()},{threshold:.1});$$('#pedir,#reservar').forEach(e=>o.observe(e))}
 
 /* menú */
 {const m=$('#menu');$('#abrir').onclick=()=>m.showModal();$('#cerrar').onclick=()=>m.close();$$('nav a',m).forEach(a=>a.addEventListener('click',()=>m.close()));wide.addEventListener('change',()=>m.open&&m.close())}
@@ -29,9 +29,12 @@ const pos=()=>{const p=parseFloat(getComputedStyle(u).scrollPaddingLeft)||0;retu
 const ve=()=>{const x=pos(),fin=u.scrollLeft+u.clientWidth>=u.scrollWidth-4;let n=0;x.forEach((v,i)=>{if(v<=u.scrollLeft+40)n=i});if(fin)n=x.length-1;m.hidden=u.scrollWidth-u.clientWidth<8;c.textContent=`${n+1} de ${x.length}`;a.disabled=u.scrollLeft<4;b.disabled=fin};
 const ir=d=>{const x=pos(),s=u.scrollLeft,q=d>0?x.find(v=>v>s+8):x.filter(v=>v<s-8).pop();u.scrollTo({left:q??(d>0?u.scrollWidth:0),behavior:suave})};
 a.onclick=()=>ir(-1);b.onclick=()=>ir(1);let r=0;const ev=()=>{r||=requestAnimationFrame(()=>{r=0;ve()})};const usa=n=>{u.removeEventListener('scroll',ev);u=n;u.addEventListener('scroll',ev,{passive:true});ve()};addEventListener('resize',ev);usa(ul);return usa};
-{const g=$$('.ga'),tb=$$('.tabs button');if(g.length){const usa=tira('ga',g[0]);const abre=(i,f)=>{tb.forEach((b,k)=>{b.setAttribute('aria-selected',k==i);b.tabIndex=k==i?0:-1;g[k].classList.toggle('on',k==i);g[k].classList.toggle('mov',k==i)});g[i].scrollLeft=0;tb[i].scrollIntoView({block:'nearest',inline:'center',behavior:suave});if(f)tb[i].focus({preventScroll:true});usa(g[i])};
+{const g=$$('.ga'),pn=$$('.pn'),tb=$$('.tabs button');if(g.length){const usa=tira('ga',g[0]);const abre=(i,f)=>{tb.forEach((b,k)=>{b.setAttribute('aria-selected',k==i);b.tabIndex=k==i?0:-1;pn[k].classList.toggle('on',k==i);pn[k].classList.toggle('mov',k==i)});g[i].scrollLeft=0;tb[i].scrollIntoView({block:'nearest',inline:'center',behavior:suave});if(f)tb[i].focus({preventScroll:true});usa(g[i])};
 tb.forEach((b,i)=>{b.onclick=()=>abre(i);b.onkeydown=e=>{const n={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tb.length-1}[e.key];if(n!=null){e.preventDefault();abre((n+tb.length)%tb.length,1)}}})}}
 {const r=$('#rs');if(r){tira('rs',r);$$('.mas',r).forEach(b=>b.onclick=()=>{const q=b.previousElementSibling,x=q.classList.toggle('corta');b.textContent=x?'Leer entera':'Leer menos';b.setAttribute('aria-expanded',!x)})}}
+
+/* las tiras que se deslizan se pueden mover también con el teclado */
+{const s=$$('.st,.eq ul'),u=()=>s.forEach(e=>{if(e.scrollWidth>e.clientWidth+4)e.tabIndex=0;else e.removeAttribute('tabindex')});u();addEventListener('resize',u)}
 
 /* dudas: la lista de preguntas se convierte en conversación */
 {const ch=$('.ch'),qs=$('.qs');if(ch){const p=[...ch.children],Q=[];for(let i=0;i<p.length;i+=2)Q.push([p[i],p[i+1]]);let q=Promise.resolve();const espera=t=>new Promise(r=>setTimeout(r,t));
@@ -44,15 +47,18 @@ F.forEach(a=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)
 /* precio, día y horario acaban en un solo mensaje */
 {const f=$('#calc'),dy=$('#dy'),hr=$('#hr'),b=$('#pedir'),hq=$('#horas'),R=$('#reservar'),eur=n=>n.toLocaleString('es-ES',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+' €';let horas='',cita=()=>{};
 if(f){const o=$('#total'),q=()=>C.precios[f.q?+f.q.value:0],cu=()=>f.h.value==1?'1 hora':f.h.value+' horas',txt=()=>{const{n,p}=q();return`${n}, ${cu()}${p?` (${eur(p*f.h.value)})`:''}`},guarda=()=>{horas=txt();if(!hq)return mensaje(R,`Me interesa: ${horas}.`);hq.hidden=false;$('span',hq).textContent=horas;cita()};let val=q().p*f.h.value,raf;
-f.addEventListener('change',()=>{guarda();const{p}=q();if(!p)return;const a=val,z1=p*f.h.value;$('#detalle').textContent=`${cu()} a ${eur(p)} la hora`;cancelAnimationFrame(raf);let t0;const k=n=>{t0??=n;const z=calm?1:Math.min((n-t0)/450,1);val=z<1?Math.round(a+(z1-a)*(1-(1-z)**4)):z1;o.textContent=eur(val);if(z<1)raf=requestAnimationFrame(k)};raf=requestAnimationFrame(k)});f.onsubmit=e=>e.preventDefault();
+const cabe=()=>{const[a,z]=q().r,l=$$('[name=h]',f);l.forEach(i=>i.parentNode.hidden=+i.value<a||+i.value>z);const v=+f.h.value,n=Math.min(Math.max(v,a),z);if(n!=v)l.find(i=>+i.value==n).checked=true};
+f.addEventListener('change',()=>{cabe();guarda();const{p}=q();if(!p)return;const a=val,z1=p*f.h.value;$('#detalle').textContent=`${cu()} a ${eur(p)} la hora`;cancelAnimationFrame(raf);let t0;const k=n=>{t0??=n;const z=calm?1:Math.min((n-t0)/450,1);val=z<1?Math.round(a+(z1-a)*(1-(1-z)**4)):z1;o.textContent=eur(val);if(z<1)raf=requestAnimationFrame(k)};raf=requestAnimationFrame(k)});f.onsubmit=e=>e.preventDefault();
 if(hq){R.addEventListener('click',guarda);$('button',hq).onclick=()=>{horas='';hq.hidden=true;cita();b.focus({preventScroll:true})}}else guarda()}
 /* los próximos cinco días de trabajo, sin festivos nacionales ni locales */
 if(dy){const d=new Date,santo=y=>{const a=y%19,c=y/100|0,e=(19*a+c-(c>>2)-((c-((c+8)/25|0)+1)/3|0)+15)%30,f=(32+2*(c%4)+2*(y%100>>2)-e-y%100%4)%7,m=(a+11*e+22*f)/451|0,n=e+f-7*m+114,z=new Date(y,(n/31|0)-1,n%31+1);z.setDate(z.getDate()-2);return z.getDate()+'-'+(z.getMonth()+1)};
 const fes=new Set(['1-1','6-1','1-5','15-8','12-10','1-11','6-12','8-12','25-12',...C.festivos.map(x=>x.split('-').map(Number).join('-'))]);let dia,fr=hr&&hr.children[0];
-for(let i=0;i<60&&dy.children.length<5;i++){d.setDate(d.getDate()+1);const k=d.getDate()+'-'+(d.getMonth()+1);if(!C.dias.includes(d.getDay())||fes.has(k)||santo(d.getFullYear())==k)continue;const x=document.createElement('button'),n=d.toLocaleDateString('es-ES',{weekday:'long'});x.type='button';x.dataset.d=n+' '+d.getDate();x.dataset.m=n+' '+d.toLocaleDateString('es-ES',{day:'numeric',month:'long'});x.setAttribute('aria-label',x.dataset.m);x.innerHTML=`<small>${n[0].toUpperCase()+n.slice(1,3)}</small><b>${d.getDate()}</b>`;dy.append(x)}
+for(let i=0;i<60&&dy.children.length<5;i++){d.setDate(d.getDate()+1);const k=d.getDate()+'-'+(d.getMonth()+1);if(!C.dias.includes(d.getDay())||fes.has(k)||santo(d.getFullYear())==k)continue;const x=document.createElement('button'),n=d.toLocaleDateString('es-ES',{weekday:'long'});x.type='button';x.dataset.d=n+' '+d.getDate();x.dataset.n=d.getDay();x.dataset.m=n+' '+d.toLocaleDateString('es-ES',{day:'numeric',month:'long'});x.innerHTML=`<small>${n[0].toUpperCase()+n.slice(1,3)}</small><b>${d.getDate()}</b><span class="sr"> de ${d.toLocaleDateString('es-ES',{month:'long'})}</span>`;dy.append(x)}
 const pon=(g,x)=>[...g.children].forEach(y=>y.setAttribute('aria-pressed',y==x));cita=()=>{const t=fr?' '+fr.dataset.t:'';if(C.canal!='telefono')$('span',b).textContent='Pedir '+dia.dataset.d+t;mensaje(b,`¿Podéis venir el ${dia.dataset.m}${t}?${horas?` Para: ${horas}.`:''}`)};
-[...dy.children].forEach(x=>x.onclick=()=>{dia=x;pon(dy,x);cita()});if(hr){[...hr.children].forEach(x=>x.onclick=()=>{fr=x;pon(hr,x);cita()});pon(hr,fr)}
-if(dia=dy.children[0]){pon(dy,dia);cita()}else{$('#cita').remove();cita=()=>{}}}}
+/* una franja puede ser solo de algunos días */
+const cabe=()=>{if(!hr)return;const l=[...hr.children];l.forEach(x=>x.hidden=!!x.dataset.dias&&!x.dataset.dias.split(' ').includes(dia.dataset.n));if(fr.hidden)fr=l.find(x=>!x.hidden)??fr;pon(hr,fr)};
+[...dy.children].forEach(x=>x.onclick=()=>{dia=x;pon(dy,x);cabe();cita()});if(hr){[...hr.children].forEach(x=>x.onclick=()=>{fr=x;pon(hr,x);cita()});pon(hr,fr)}
+if(dia=dy.children[0]){pon(dy,dia);cabe();cita()}else{$('#cita').remove();cita=()=>{}}}}
 
 /* el nombre del cierre ocupa justo el ancho */
 {const w=$('.wm:not(.largo)');if(w){const s=w.firstElementChild,aj=()=>{w.style.fontSize='';s.style.display='inline-block';const k=w.clientWidth/s.offsetWidth;w.style.fontSize=Math.min(parseFloat(getComputedStyle(w).fontSize)*k*.985,innerWidth*.26)+'px'};document.fonts.ready.then(aj);addEventListener('resize',aj)}}

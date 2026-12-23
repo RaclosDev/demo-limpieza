@@ -20,6 +20,7 @@ export function diasTexto(dias) {
   return mayus(lista(n.map(d => DIAS[d])));
 }
 const reloj = h => `${Math.floor(h)}${h % 1 ? ':' + String(Math.round(h % 1 * 60)).padStart(2, '0') : ''}`;
+export const rango = p => { const a = Math.min(12, Math.max(1, numero(String(p.minimo)) || 2)); return [a, Math.min(12, Math.max(a, numero(String(p.maximo)) || a))]; };
 const cuando = n => ({ mañana: 'por la mañana', mediodía: 'a mediodía', tarde: 'por la tarde', noche: 'por la noche' })[String(n).toLowerCase()] ?? `(${String(n).toLowerCase()})`;
 
 export function contexto(D, modo, fotos, base = '') {
@@ -47,14 +48,15 @@ export const marca = (C, clase = 'lg') => hay(C.D.marca.logo) ? `<img class="log
 export const VAR_PORTADA = [{ media: '(max-width:899px)', ratio: .56, anchos: [420, 640, 860], sizes: '100vw' }, { ratio: 1.5, anchos: [1280, 1800, 2200], sizes: 'max(100vw,150vh)' }];
 export const foco = s => { const m = /(\d+)%\s+(\d+)%/.exec(String(s)); return m ? [Math.min(+m[1], 100), Math.min(+m[2], 100)] : [50, 50]; };
 
-function portada(C, menu) {
+function portada(C) {
   const { D } = C, f = D.portada.foto, dias = C.P && C.diasHueco ? t(new Hueco('Días de trabajo')) : esc(diasTexto(D.horario.dias)), z = D.zonas[0], p = D.precios.porHora.map(x => numero(String(x.precio))).filter(x => x > 0), iva = D.precios.condiciones.some(x => /iva incluido/i.test(x));
   const desde = C.P && !p.length ? t(new Hueco('Desde 00 €/h')) : p.length ? `<i>Desde ${euros(Math.min(...p))}/h</i>${iva ? ' <i>IVA incluido</i>' : ''}` : '';
-  return `<section class="hero${hay(f) ? '' : ' sinfoto'}" id="inicio">${hay(f) ? `<div class="bg">${C.foto(f, { variantes: VAR_PORTADA, prioridad: true, foco: foco(D.portada.encuadre) })}</div>` : ''}
-<header>${marca(C)}<nav aria-label="Secciones">${menu}</nav>${C.conTel ? `<a class="ht" ${C.enlace('telefono')}>${t(D.contacto.telefono)}</a>` : ''}<button class="mn" id="abrir" type="button" aria-haspopup="dialog">Menú</button></header>
+  return `<section class="hero${hay(f) ? '' : ' sinfoto'}" id="inicio" aria-label="Inicio">${hay(f) ? `<div class="bg">${C.foto(f, { variantes: VAR_PORTADA, prioridad: true, foco: foco(D.portada.encuadre) })}</div>` : ''}
 ${titulo(D.portada.frase, 'h1', '')}<p class="s">${t(D.portada.subtitulo)}</p>
 <div class="f"><p>${z || dias ? `<span>${[z && t(z), dias].filter(Boolean).map(x => `<i>${x}</i>`).join(' ')}</span>` : ''}${desde ? `<span>${desde}</span>` : ''}</p>${C.boton(D.textos.boton)}</div></section>`;
 }
+
+const cabecero = (C, menu) => `<header class="top">${marca(C)}<nav aria-label="Secciones">${menu}</nav>${C.conTel ? `<a class="ht" ${C.enlace('telefono')}>${t(C.D.contacto.telefono)}</a>` : ''}<button class="mn" id="abrir" type="button" aria-haspopup="dialog">Menú</button></header>`;
 
 const confianza = C => C.D.confianza.length ? `<ul class="cf" aria-label="Por qué fiarte">${C.D.confianza.map(x => `<li>${t(x)}</li>`).join('')}</ul>` : '';
 
@@ -80,15 +82,15 @@ function trabajos(C) {
   };
   return `<section class="tb dk w" id="trabajos">${cabecera(C.D.textos.trabajos, tabs ? C.D.textos.trabajosNota : '')}
 ${tabs ? `<div class="tabs" role="tablist" aria-label="Estancias">${g.map(([k, x], i) => `<button type="button" role="tab" id="p${i}" aria-controls="g${i}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}>${t(x[0].lugar)}</button>`).join('')}</div>` : ''}
-${g.map(([k, x], i) => `<ul class="ga${i ? '' : ' on'}" id="g${i}"${tabs ? ` role="tabpanel" aria-labelledby="p${i}"` : ` aria-label="${esc(k)}"`} tabindex="0">${x.map(pieza).join('')}</ul>`).join('')}${mandos('ga', 'Foto')}</section>`;
+${g.map(([k, x], i) => `<div class="pn${i ? '' : ' on'}" id="g${i}"${tabs ? ` role="tabpanel" aria-labelledby="p${i}"` : ''}><ul class="ga" aria-label="${esc(k)}" tabindex="0">${x.map(pieza).join('')}</ul></div>`).join('')}${mandos('ga', 'Foto')}</section>`;
 }
 
 function precios(C) {
   const { porHora: h, fijos, condiciones: c } = C.D.precios; if (!h.length && !fijos.length) return '';
   const n = v => numero(String(v)), a = h[0];
-  const min = Math.max(1, n(a?.minimo) || 2), max = Math.min(12, Math.max(min, n(a?.maximo) || min)), ini = Math.min(min + 1, max);
+  const R = h.map(rango), min = Math.min(...R.map(x => x[0])), max = Math.max(...R.map(x => x[1])), [a0, a1] = R[0] ?? [2, 6], ini = Math.min(a0 + 1, a1);
   const calc = h.length ? `<form class="bx" id="calc">${h.length > 1 ? `<fieldset><legend>¿Qué limpiamos?</legend><div class="op${h.length > 3 ? ' va' : ''}">${h.map((p, i) => `<label><input type="radio" name="q" value="${i}"${i ? '' : ' checked'}><span>${t(p.nombre)}</span></label>`).join('')}</div></fieldset>` : ''}
-<fieldset><legend>¿Cuántas horas?</legend><div class="op hs">${Array.from({ length: max - min + 1 }, (_, i) => min + i).map(x => `<label><input type="radio" name="h" value="${x}"${x === ini ? ' checked' : ''}><span>${x}</span></label>`).join('')}</div></fieldset>
+<fieldset><legend>¿Cuántas horas?</legend><div class="op hs">${Array.from({ length: max - min + 1 }, (_, i) => min + i).map(x => `<label${x < a0 || x > a1 ? ' hidden' : ''}><input type="radio" name="h" value="${x}"${x === ini ? ' checked' : ''}><span>${x}</span></label>`).join('')}</div></fieldset>
 <div class="tt"><output id="total">${n(a.precio) ? euros(n(a.precio) * ini) : t(new Hueco('00 €'))}</output><p id="detalle">${ini} ${ini === 1 ? 'hora' : 'horas'} a ${euros(n(a.precio) || NaN)} la hora</p>${C.D.horario.dias.length ? `<a class="btn k" id="reservar" href="#contacto"><span>Elegir día</span><b>${FLECHA}</b></a>` : C.boton('Pedir estas horas', { clase: 'k', id: 'reservar' })}</div></form>` : '';
   const f = fijos.length ? `<ul class="fj">${fijos.map(p => `<li><div><h3>${t(p.nombre)}</h3>${hay(p.nota) ? `<p>${t(p.nota)}</p>` : ''}</div><span>${p.desde === true || p.precio instanceof Hueco ? '<small>Desde</small> ' : ''}${p.precio instanceof Hueco ? t(new Hueco('00 €')) : euros(n(p.precio))}</span></li>`).join('')}</ul>` : '';
   const co = c.length ? `<ul class="cd">${c.map(x => `<li>${t(x)}</li>`).join('')}</ul>` : '';
@@ -107,7 +109,7 @@ function resenas(C) {
   return `<section class="rv w${hay(fondo) ? '' : ' sinfoto'}" id="resenas">${hay(fondo) ? `<div class="fondo">${C.foto(fondo, { variantes: [{ media: '(max-width:899px)', ratio: .5, anchos: [420, 780], sizes: '100vw' }, { ratio: 1.6, anchos: [1200, 1800], sizes: '100vw' }] })}</div>` : ''}${titulo(C.D.textos.resenas)}<ul class="rs" id="rs" tabindex="0" aria-label="Reseñas de clientes">${li}</ul>${mandos('rs', 'Reseña')}${ficha || esc2 ? `<div class="ra">${ficha ? `<a class="btn" ${C.externo(g.ficha, 'Aquí se abrirán las reseñas de la empresa en Google')}><span>Leer todas en Google</span><b>${FLECHA}</b></a>` : ''}${esc2 ? `<a class="ot" ${C.externo(g.escribir, 'Aquí el cliente escribirá su reseña en Google')}>Dejar una reseña</a>` : ''}</div>` : ''}</section>`;
 }
 
-const equipo = C => C.D.equipo.length ? `<section class="eq w" id="equipo">${cabecera(C.D.textos.equipo, '')}<ul>${C.D.equipo.map(p => `<li>${hay(p.foto) ? `<div class="ph">${C.foto(p.foto, { alt: String(p.nombre), variantes: [{ ratio: .8, anchos: [360, 720], sizes: '(max-width:899px) 60vw, 20rem' }] })}</div>` : `<div class="ph ini" aria-hidden="true">${esc([...String(p.nombre)][0])}</div>`}<h3>${t(p.nombre)}</h3>${hay(p.puesto) ? `<p>${t(p.puesto)}</p>` : ''}</li>`).join('')}</ul></section>` : '';
+const equipo = C => C.D.equipo.length ? `<section class="eq w${C.D.equipo.length < 3 ? ' pocos' : ''}" id="equipo">${cabecera(C.D.textos.equipo, '')}<ul>${C.D.equipo.map(p => `<li>${hay(p.foto) ? `<div class="ph">${C.foto(p.foto, { alt: String(p.nombre), variantes: [{ ratio: .8, anchos: [360, 720], sizes: '(max-width:899px) 60vw, 20rem' }] })}</div>` : `<div class="ph ini" aria-hidden="true">${esc([...String(p.nombre)][0])}</div>`}<h3>${t(p.nombre)}</h3>${hay(p.puesto) ? `<p>${t(p.puesto)}</p>` : ''}</li>`).join('')}</ul></section>` : '';
 
 const zonas = C => C.D.zonas.length > 1 ? `<section class="zn w" id="zonas">${cabecera(C.D.textos.zonas, '')}<div><ul>${C.D.zonas.map(z => `<li>${t(z)}</li>`).join('')}</ul><a class="ot" ${C.enlace(C.canal, 'Hola, ¿llegáis a mi zona? Estoy en ')}>¿No ves la tuya? Pregúntanos</a></div></section>` : '';
 
@@ -121,21 +123,22 @@ function contacto(C) {
   ].filter(Boolean);
   const redes = Object.entries(D.redes).filter(([, v]) => hay(v));
   const n = Math.max(6, [...String(D.marca.nombre)].length), partes = n > 16;
-  return `<footer id="contacto"><div class="q">${titulo(cita ? D.textos.contacto : [C.canal === 'telefono' ? 'Llámanos' : 'Escríbenos', 'y lo vemos.'])}<div class="wh">${cita ? `<div class="cita" id="cita"><h3 id="hd1">Día</h3><div class="dy" id="dy" role="group" aria-labelledby="hd1"></div>${fr.length ? `<h3 id="hd2">Horario</h3><div class="dy hr" id="hr" role="group" aria-labelledby="hd2">${fr.map(f => `<button type="button" data-t="${esc(cuando(f.nombre))}"><b>${t(f.nombre)}</b><small>${f.desde instanceof Hueco ? t(new Hueco('00 a 00 h')) : `${reloj(hora(f.desde))} a ${reloj(hora(f.hasta))} h`}</small></button>`).join('')}</div>` : ''}<p class="hq" id="horas" hidden><span></span><button type="button">Quitar</button></p></div>` : ''}${C.boton(D.textos.boton, { id: 'pedir' })}${cita && hay(D.textos.contactoNota) ? `<p class="nt">${t(D.textos.contactoNota)}</p>` : ''}</div><dl class="dt">${datos.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div>
+  return `<footer id="contacto"><div class="q">${titulo(cita ? D.textos.contacto : [C.canal === 'telefono' ? 'Llámanos' : 'Escríbenos', 'y lo vemos.'])}<div class="wh">${cita ? `<div class="cita" id="cita"><h3 id="hd1">Día</h3><div class="dy" id="dy" role="group" aria-labelledby="hd1"></div>${fr.length ? `<h3 id="hd2">Horario</h3><div class="dy hr" id="hr" role="group" aria-labelledby="hd2">${fr.map(f => `<button type="button" data-t="${esc(cuando(f.nombre))}"${f.dias.length ? ` data-dias="${f.dias.map(d => DIAS.indexOf(String(d).toLowerCase())).join(' ')}"` : ''}><b>${t(f.nombre)}</b><small>${f.desde instanceof Hueco ? t(new Hueco('00 a 00 h')) : `${reloj(hora(f.desde))} a ${reloj(hora(f.hasta))} h`}</small></button>`).join('')}</div>` : ''}<p class="hq" id="horas" hidden><span></span><button type="button">Quitar</button></p></div>` : ''}${C.boton(D.textos.boton, { id: 'pedir' })}${cita && hay(D.textos.contactoNota) ? `<p class="nt">${t(D.textos.contactoNota)}</p>` : ''}</div><dl class="dt">${datos.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div>
 <div class="wm${partes ? ' largo' : ''}" aria-hidden="true" style="--n:${n}"><span>${esc(D.marca.nombre)}</span></div><div class="l"><a href="${C.base}aviso-legal.html">Aviso legal</a><a href="${C.base}privacidad.html">Privacidad</a><a href="${C.base}cookies.html">Cookies</a>${redes.map(([k, v]) => `<a ${C.externo(v, '')}>${mayus(k).replace('Tiktok', 'TikTok')}</a>`).join('')}</div></footer>`;
 }
 
 /* ── Datos para Google: solo en la definitiva y solo lo que se ha rellenado ── */
 export function datosGoogle(C, url) {
-  const { D } = C, f = D.horario.franjas.map(x => [hora(x.desde), hora(x.hasta)]).filter(([a, b]) => a < b), hh = h => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round(h % 1 * 60)).padStart(2, '0')}`;
+  const { D } = C, f = D.horario.franjas.map(x => [hora(x.desde), hora(x.hasta), x]).filter(([a, b]) => a < b), hh = h => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round(h % 1 * 60)).padStart(2, '0')}`;
   const EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const deFranja = x => (x.dias.length ? x.dias : D.horario.dias).map(d => EN[DIAS.indexOf(String(d).toLowerCase())]);
   const o = {
     '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': url + '#empresa', name: String(D.marca.nombre), url, description: String(D.portada.subtitulo),
     image: C.og ? [url + C.og] : undefined, logo: C.logo ? url + 'img/' + C.logo : undefined,
     telephone: C.tl || C.wa ? '+' + (C.tl || C.wa) : undefined, email: D.contacto.correo || undefined,
     address: { '@type': 'PostalAddress', streetAddress: D.contacto.direccion || undefined, addressLocality: D.zonas[0], addressCountry: 'ES' }, // Google pide dirección: sin local, basta la ciudad
     areaServed: D.zonas.map(z => ({ '@type': 'Place', name: z })),
-    openingHoursSpecification: f.length && D.horario.dias.length ? f.map(([a, b]) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: D.horario.dias.map(d => EN[DIAS.indexOf(String(d).toLowerCase())]), opens: hh(a), closes: hh(b) })) : undefined,
+    openingHoursSpecification: f.length && D.horario.dias.length ? f.map(([a, b, x]) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: deFranja(x), opens: hh(a), closes: hh(b) })) : undefined,
     hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Servicios', itemListElement: D.servicios.map(s => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.nombre, description: s.texto || undefined } })) },
     sameAs: [D.google.ficha, ...Object.values(D.redes)].filter(Boolean),
   };
@@ -150,7 +153,7 @@ export function cabeza(C, { titulo: ti, descripcion, url, css, extra = '', index
 <meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:title" content="${esc(ti)}"><meta property="og:description" content="${esc(descripcion)}">${url ? `<meta property="og:url" content="${esc(url)}">${C.og ? `<meta property="og:image" content="${esc(C.raizWeb + C.og)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : ''}` : ''}
 <link rel="icon" href="${C.base}icono.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${C.base}icono-180.png"><link rel="preload" href="${C.base}${C.letra}" as="font" type="font/woff2" crossorigin>${extra}<style>${css}</style></head>`;
 }
-export const cinta = C => C.modo === 'ejemplo' ? '<p class="cinta">Demostración: datos, reseñas y fotos de ejemplo</p>' : C.modo === 'plantilla' ? '<p class="cinta">Plantilla: lo rayado se rellena en datos.js</p>' : '';
+export const cinta = C => C.modo === 'ejemplo' ? '<aside class="cinta" aria-label="Aviso">Demostración: datos, reseñas y fotos de ejemplo</aside>' : C.modo === 'plantilla' ? '<aside class="cinta" aria-label="Aviso">Plantilla: lo rayado se rellena en datos.js</aside>' : '';
 
 export function pagina(C, { css, js, url, indexar }) {
   const { D } = C;
@@ -159,12 +162,13 @@ export function pagina(C, { css, js, url, indexar }) {
   const menu = secciones.map(([k, n]) => `<a href="#${k}">${n}</a>`).join('');
   const nombre = String(D.marca.nombre), sub = String(D.portada.subtitulo).replace(/\.$/, '');
   const ti = sub ? `${nombre} · ${sub}` : nombre;
-  const cfg = { canal: C.canal, prueba: C.prueba, wa: C.prueba ? '' : C.wa, correo: C.prueba ? '' : String(D.contacto.correo), dias: D.horario.dias.map(d => DIAS.indexOf(String(d).toLowerCase())), festivos: D.horario.festivos, precios: D.precios.porHora.map(p => ({ n: String(p.nombre), p: numero(String(p.precio)) || 0 })), saludo: C.saludo };
+  const cfg = { canal: C.canal, prueba: C.prueba, wa: C.prueba ? '' : C.wa, correo: C.prueba ? '' : String(D.contacto.correo), dias: D.horario.dias.map(d => DIAS.indexOf(String(d).toLowerCase())), festivos: D.horario.festivos, precios: D.precios.porHora.map(p => ({ n: String(p.nombre), p: numero(String(p.precio)) || 0, r: rango(p) })), saludo: C.saludo };
   if (C.P) cfg.precios.forEach(p => { p.p = 0; });
   const f = D.portada.foto;
   return `${cabeza(C, { titulo: ti, descripcion: `${sub}. ${D.textos.boton}${C.canal === 'whatsapp' ? ' por WhatsApp' : ''}.`, url, css, indexar, extra: (hay(f) && !(f instanceof Hueco) ? C.fotos.precarga(f, VAR_PORTADA, foco(D.portada.encuadre), C.base) : '') + (C.modo === 'definitiva' ? datosGoogle(C, url) : '') })}
-<body class="${C.modo}"><a class="salto" href="#contenido">Saltar al contenido</a>${cinta(C)}${portada(C, menu)}<main id="contenido">${Object.values(B).join('\n')}</main>${contacto(C)}
+<body class="${C.modo}"><a class="salto" href="#contenido">Saltar al contenido</a>${cinta(C)}${cabecero(C, menu)}<main id="contenido">${portada(C)}
+${Object.values(B).join('\n')}</main>${contacto(C)}
 <dialog id="menu" aria-label="Menú"><div class="t">${marca(C)}<button class="mn" id="cerrar" type="button">Cerrar</button></div><nav aria-label="Menú">${menu}<a href="#contacto">Contacto</a></nav>${C.boton(D.textos.boton)}</dialog>
-<div class="dock">${C.boton(D.textos.boton, { clase: 'k' })}${C.conTel && C.canal !== 'telefono' ? `<a class="tl" ${C.enlace('telefono')} aria-label="Llamar">${TEL}</a>` : ''}</div>
+<nav class="dock" aria-label="Contacto rápido">${C.boton(D.textos.boton, { clase: 'k' })}${C.conTel && C.canal !== 'telefono' ? `<a class="tl" ${C.enlace('telefono')} aria-label="Llamar">${TEL}</a>` : ''}</nav>
 <script type="application/json" id="cfg">${json(cfg)}</script><script>${js}</script></body></html>`;
 }

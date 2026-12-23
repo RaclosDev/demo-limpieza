@@ -45,7 +45,7 @@ export function comprobar(D, { fotos = path.join(RAIZ, 'fotos'), ejemplo = null,
   const FRASES = new Set();
   if (ejemplo) {
     const recoge = v => { if (typeof v === 'string') { if (v.trim().length > 24) FRASES.add(v.trim().toLowerCase()); } else if (v && typeof v === 'object') Object.values(v).forEach(recoge); };
-    for (const k of ['resenas', 'preguntas', 'fiscal', 'legal', 'portada', 'web']) recoge(ejemplo[k]);
+    for (const k of ['resenas', 'preguntas', 'fiscal', 'legal', 'portada', 'web']) recoge(ejemplo[k]); ejemplo.preguntas.forEach(q => FRASES.delete(q.pregunta.trim().toLowerCase())); // cualquiera puede hacer la misma pregunta
     FRASES.add(ejemplo.marca.nombre.toLowerCase()); FRASES.add(ejemplo.contacto.correo.toLowerCase()); ejemplo.resenas.forEach(r => FRASES.add(r.nombre.toLowerCase()));
     if (fs.existsSync(fotosEjemplo)) fs.readdirSync(fotosEjemplo).forEach(f => deEjemplo.add(huella(path.join(fotosEjemplo, f))));
   }
@@ -66,11 +66,11 @@ export function comprobar(D, { fotos = path.join(RAIZ, 'fotos'), ejemplo = null,
       case 'foto': case 'video': {
         const f = path.resolve(fotos, t);
         if (!f.startsWith(path.resolve(fotos) + path.sep)) { mal.push(`${ruta}: escribe solo el nombre del archivo, sin carpeta ni enlace.`); break; }
-        if (!fs.existsSync(f) || !fs.statSync(f).isFile()) { mal.push(`${ruta}: no encuentro «${t}» en la carpeta fotos.`); break; }
         const ext = path.extname(t).toLowerCase(), ok = campo.tipo === 'video' ? ['.mp4', '.webm'] : ['.jpg', '.jpeg', '.png', '.webp', '.avif', ...(ruta === 'marca.logo' ? ['.svg'] : [])];
         if (!ok.includes(ext)) mal.push(`${ruta}: «${t}» tiene que ser ${ok.join(', ')}.${ext === '.heic' ? ' Las fotos .heic del iPhone hay que guardarlas antes como .jpg.' : ''}`);
+        else if (!fs.existsSync(f) || !fs.statSync(f).isFile()) { mal.push(`${ruta}: no encuentro «${t}» en la carpeta fotos.`); break; }
         else if (deEjemplo.has(huella(f))) mal.push(`${ruta}: «${t}» es una foto del ejemplo. Pon una vuestra.`);
-        if (campo.tipo === 'video' && fs.statSync(f).size > 12e6) mal.push(`${ruta}: «${t}» pesa ${Math.round(fs.statSync(f).size / 1e6)} MB. Déjalo por debajo de 12 MB.`);
+        if (campo.tipo === 'video' && ok.includes(ext) && fs.statSync(f).size > 12e6) mal.push(`${ruta}: «${t}» pesa ${Math.round(fs.statSync(f).size / 1e6)} MB. Déjalo por debajo de 12 MB.`);
       }
     }
   };
@@ -98,7 +98,12 @@ export function comprobar(D, { fotos = path.join(RAIZ, 'fotos'), ejemplo = null,
 
   if (vacio(D.contacto?.whatsapp) && vacio(D.contacto?.telefono)) falta.push('contacto.whatsapp o contacto.telefono (al menos uno)');
   if (!(D.servicios ?? []).some(s => s && !fichaVacia(s, 'servicios'))) falta.push('servicios');
-  (Array.isArray(D.horario?.dias) ? D.horario.dias : []).forEach(d => { if (!DIAS.includes(String(d).toLowerCase())) mal.push(`horario.dias: «${d}» no es un día.${parecido(String(d), DIAS)}`); });
+  const lista = x => (Array.isArray(x) ? x : []), abiertos = lista(D.horario?.dias).map(d => String(d).toLowerCase());
+  const dias = (l, ruta) => lista(l).filter(d => !vacio(d)).forEach(d => { if (!DIAS.includes(String(d).toLowerCase())) mal.push(`${ruta}: «${d}» no es un día.${parecido(String(d), DIAS)}`); });
+  dias(D.horario?.dias, 'horario.dias');
+  const franjas = lista(D.horario?.franjas).filter(f => f && !vacio(f.nombre));
+  franjas.forEach((f, i) => { dias(f.dias, `horario.franjas (${i + 1}).dias`); lista(f.dias).filter(d => DIAS.includes(String(d).toLowerCase()) && !abiertos.includes(String(d).toLowerCase())).forEach(d => mal.push(`horario.franjas (${i + 1}).dias: «${d}» no está en horario.dias.`)); });
+  if (franjas.length) abiertos.filter(d => DIAS.includes(d) && !franjas.some(f => vacio(f.dias) || lista(f.dias).some(x => String(x).toLowerCase() === d))).forEach(d => mal.push(`horario: el ${d} se trabaja, pero ninguna franja lo incluye.`));
   (Array.isArray(D.horario?.festivos) ? D.horario.festivos : []).forEach(d => { const m = /^(\d{1,2})-(\d{1,2})$/.exec(d); if (!m || +m[1] < 1 || +m[1] > 31 || +m[2] < 1 || +m[2] > 12) mal.push(`horario.festivos: «${d}» tiene que ser día-mes, como '15-5'.`); });
   (D.horario?.franjas ?? []).forEach((f, i) => { if (f && hora(f.desde) >= hora(f.hasta)) mal.push(`horario.franjas (${i + 1}): empieza a las ${f.desde} y acaba a las ${f.hasta}.`); });
   (D.precios?.porHora ?? []).forEach((p, i) => { if (p && !vacio(p.nombre) && numero(p.minimo) > numero(p.maximo)) mal.push(`precios.porHora (${i + 1}): el mínimo de horas es mayor que el máximo.`); if (p && [p.minimo, p.maximo].some(x => !vacio(x) && !Number.isInteger(numero(x)))) mal.push(`precios.porHora (${i + 1}): el mínimo y el máximo son horas enteras.`); });
@@ -121,7 +126,7 @@ export async function cargar(que) {
     if (e instanceof SyntaxError) {
       const { spawnSync } = await import('node:child_process');
       const linea = /:(\d+)\r?\n/.exec(spawnSync(process.execPath, ['--check', ruta], { encoding: 'utf8' }).stderr)?.[1];
-      throw new Error(`${f} tiene un error de escritura${linea ? ` cerca de la línea ${linea}` : ''}. Suele ser una comilla o una coma que falta.\n   (${e.message})`);
+      throw new Error(`${f} tiene un error de escritura${linea ? ` en la línea ${linea} o en la de antes` : ''}. Suele ser una coma que falta al final o una comilla sin cerrar.`);
     }
     throw e;
   }

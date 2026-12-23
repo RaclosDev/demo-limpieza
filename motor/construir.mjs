@@ -61,11 +61,12 @@ export async function construir({ modo: pedido, destino, datos, fotos: carpeta, 
   if (indexar) copia('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${esc(web)}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url></urlset>\n`);
   copia('.nojekyll', '');
   copia('_headers', `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/${C.letra}\n  Cache-Control: public, max-age=31536000, immutable\n`);
-  const r = await fotos.guardar(path.join(obra, 'img'));
+  const r = await fotos.guardar(path.join(obra, 'img'), callado ? null : n => console.log(`… Preparando ${n} tamaños de foto. Solo pasa una vez por foto; puede tardar unos minutos.`));
   if (/\bundefined\b|\bNaN\b|\[object /.test(html.replace(/<script>[\s\S]*?<\/script>/g, ''))) throw new Error('La página tiene un hueco roto (undefined). No se ha guardado.');
   if (modo === 'definitiva' && /class="hueco"|class="hfoto"|data-aviso="|class="cinta"/.test(html)) throw new Error('La página definitiva tiene restos de la plantilla. No se ha guardado.');
   fs.rmSync(salida, { recursive: true, force: true }); fs.renameSync(obra, salida);
   if (!callado) console.log(`✓ ${modo}: ${path.relative(RAIZ, salida)}  (${r.total} fotos, ${r.nuevas} nuevas; página de ${(html.length / 1024).toFixed(0)} KB)`);
+  if (!callado && !pedido && modo !== 'definitiva') console.log(`  Esto NO es la web para publicar. Cuando esté todo, pon modo: 'definitiva' en datos.js.`);
   return { salida, html, modo };
 }
 

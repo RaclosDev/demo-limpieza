@@ -8,7 +8,7 @@ export const CAMPOS = {
   contacto: { whatsapp: c('000 000 000', 'opcional', 'telefono'), telefono: c('000 000 000', 'opcional', 'telefono'), correo: c('correo@empresa.es', 'falta', 'correo'), direccion: c(''), mensaje: c('') },
   confianza: c('Algo cierto que dé confianza', 'opcional', 'lista'),
   zonas: c('Zona', 'falta', 'lista'),
-  horario: { dias: c('', 'opcional', 'lista'), franjas: [{ nombre: c('Franja', 'falta'), desde: c('0', 'falta', 'hora'), hasta: c('0', 'falta', 'hora') }], festivos: c('', 'opcional', 'lista') },
+  horario: { dias: c('', 'opcional', 'lista'), franjas: [{ nombre: c('Franja', 'falta'), desde: c('0', 'falta', 'hora'), hasta: c('0', 'falta', 'hora'), dias: c('', 'opcional', 'lista') }], festivos: c('', 'opcional', 'lista') },
   servicios: [{ nombre: c('Nombre del servicio', 'falta'), texto: c('Una frase que explique qué incluye.'), foto: c('Foto del servicio', 'opcional', 'foto') }],
   precios: {
     porHora: [{ nombre: c('Tipo', 'falta'), precio: c('00', 'falta', 'numero'), minimo: c('2', 'falta', 'numero'), maximo: c('6', 'falta', 'numero') }],

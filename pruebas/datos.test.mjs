@@ -39,6 +39,9 @@ test('avisa de lo que está mal con palabras claras', () => {
   caso({ resenas: [ejemplo.resenas[0]] }, /dato del ejemplo/); caso({ fiscal: ejemplo.fiscal }, /NIF/);
   caso({ portada: { ...negocio().portada, foto: 'no-esta.jpg' } }, /no encuentro/); caso({ portada: { ...negocio().portada, foto: '../datos.js' } }, /solo el nombre/);
   caso({ legal: { alojamiento: 'X', revisado: false } }, /revisado/); caso({ horario: { dias: ['lune'], franjas: [], festivos: [] } }, /lunes/);
+  caso({ horario: { dias: ['lunes', 'sábado'], franjas: [{ nombre: 'Mañana', desde: '9', hasta: '13', dias: ['lunes'] }], festivos: [] } }, /sábado se trabaja/);
+  assert.ok(revisa({ preguntas: [{ pregunta: ejemplo.preguntas[0].pregunta, respuesta: 'No hace falta.' }] }).lista);
+  assert.equal(revisa({ zonas: 'Villaprueba' }).mal.length, 1);
   caso({ resenas: [{ nombre: 'A', estrellas: '6', texto: 'x' }] }, /1 al 5/); caso({ zonas: 'Villaprueba' }, /corchetes/);
   caso({ precios: { porHora: [{ nombre: 'A', precio: 'quince', minimo: '5', maximo: '2' }] } }, /mínimo/);
 });
@@ -50,7 +53,7 @@ test('la definitiva: enlaces de verdad, datos para Google y ni un resto', async 
   const { html, salida } = await monta();
   assert.match(html, /https:\/\/wa\.me\/34612345678\?text=/); assert.match(html, /href="tel:\+34912345678"/);
   assert.match(html, /14,50/); assert.doesNotMatch(html, /noindex|class="hueco"|Tu empresa|600 000|unsplash/i);
-  const g = JSON.parse(/ld\+json">(.*?)<\/script>/.exec(html)[1]); assert.equal(g.name, 'Rocío Limpiezas'); assert.ok(!('aggregateRating' in g) && !('review' in g)); assert.deepEqual(g.openingHoursSpecification[0].opens, '09:30');
+  const g = JSON.parse(/ld\+json">(.*?)<\/script>/.exec(html)[1]); assert.equal(g.name, 'Rocío Limpiezas'); assert.ok(!('aggregateRating' in g) && !('review' in g)); assert.deepEqual(g.openingHoursSpecification[0].opens, '09:30'); assert.deepEqual(g.openingHoursSpecification[1].dayOfWeek, ['Monday', 'Wednesday']);
   assert.ok(fs.existsSync(path.join(salida, 'sitemap.xml')));
   for (const f of fs.readdirSync(salida).filter(x => x.endsWith('.html'))) { const t = fs.readFileSync(path.join(salida, f), 'utf8'); assert.doesNotMatch(t.replace(/<script>[\s\S]*?<\/script>/g, ''), /undefined|NaN|\[object|Borrador/, f); for (const [, r] of t.matchAll(/(?:src|href)="((?:img|letra|icono|aviso|priv|cook)[^"#]*)"/g)) assert.ok(fs.existsSync(path.join(salida, r)), `${f}: ${r}`); }
 });

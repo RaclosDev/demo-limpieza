@@ -51,23 +51,25 @@ export default {
   horario: {
     dias: [], // ['lunes', 'martes', 'miércoles', 'jueves', 'viernes']
     franjas: [
-      { nombre: '', desde: '', hasta: '' }, // { nombre: 'Mañana', desde: '9', hasta: '13' },
+      // { nombre: 'Mañana', desde: '9:30', hasta: '13', dias: [] },
+      // Si una franja es solo de algunos días, dilo en dias: ['sábado']. Vacío vale para todos
+      { nombre: '', desde: '', hasta: '', dias: [] },
     ],
     festivos: [], // solo los locales, día-mes: ['15-5', '9-11']. Los nacionales ya se quitan solos
   },
 
   // 5 · SERVICIOS
   servicios: [
-    { nombre: '', texto: '', foto: '' }, // foto: 1600 × 1200
+    { nombre: '', texto: '', foto: '' }, // foto: 1300 × 1500 o más
   ],
 
   // 6 · PRECIOS (con IVA incluido)
   precios: {
     // Con precio por hora sale la calculadora. minimo y maximo son horas
     porHora: [
-      { nombre: '', precio: '', minimo: '2', maximo: '6' }, // { nombre: 'Casa', precio: '15', … }
+      { nombre: '', precio: '', minimo: '2', maximo: '6' }, // { nombre: 'Casa', precio: '16,50', … }
     ],
-    // Para lo que no va por horas. Con desde: true se lee «Desde 90 €»
+    // Para lo que no va por horas. Con desde: true se lee «Desde 90 €»; con false, «90 €»
     fijos: [
       { nombre: '', precio: '', desde: true, nota: '' },
     ],
@@ -90,7 +92,7 @@ export default {
 
   // 9 · EL EQUIPO (opcional)
   equipo: [
-    { nombre: '', puesto: '', foto: '' }, // foto vertical, 900 × 1200
+    { nombre: '', puesto: '', foto: '' }, // foto vertical, 720 × 900 o más
   ],
 
   // 10 · PREGUNTAS FRECUENTES
