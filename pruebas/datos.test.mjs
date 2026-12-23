@@ -97,3 +97,9 @@ test('con muchísimo de todo también se monta', async () => { const { html } = 
 test('ejemplo y plantilla: no llaman a nadie, no salen en Google y avisan', async () => {
   for (const modo of ['ejemplo', 'plantilla']) { const { html } = await monta({}, modo); assert.match(html, /noindex/); assert.match(html, /class="cinta"/); assert.doesNotMatch(html, /href="(tel:|mailto:|https:\/\/wa)|ld\+json/); }
 });
+test('una ficha a medio rellenar no enseña horas, precios ni estrellas que nadie ha puesto', async () => {
+  const N = negocio(), [a, b] = N.horario.franjas, [p] = N.precios.porHora;
+  const { html } = await monta({ horario: { ...N.horario, franjas: [a, { ...b, hasta: '' }] }, precios: { ...N.precios, porHora: [{ ...p, precio: '' }] }, resenas: [{ ...N.resenas[0], estrellas: '' }] }, 'plantilla');
+  const visto = html.replace(/<script>[\s\S]*?<\/script>/g, '').replace(/<(\w+) class="hueco"[^>]*>.*?<\/\1>/g, '');
+  assert.doesNotMatch(visto, /a 0 h|00\s€|5 de 5/); assert.match(html, /class="es hueco"/);
+});
