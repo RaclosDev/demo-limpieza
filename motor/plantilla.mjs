@@ -166,7 +166,6 @@ export function pagina(C, { css, js, url, indexar }) {
   const nombre = String(D.marca.nombre), sub = String(D.portada.subtitulo).replace(/\.$/, '');
   const ti = sub ? `${nombre} · ${sub}` : nombre;
   const cfg = { canal: C.canal, prueba: C.prueba, wa: C.prueba ? '' : C.wa, correo: C.prueba ? '' : String(D.contacto.correo), dias: D.horario.dias.map(d => DIAS.indexOf(String(d).toLowerCase())), festivos: D.horario.festivos, precios: D.precios.porHora.map(p => ({ n: String(p.nombre), p: numero(String(p.precio)) || 0, r: rango(p) })), saludo: C.saludo };
-  if (C.P) cfg.precios.forEach(p => { p.p = 0; });
   const f = D.portada.foto;
   return `${cabeza(C, { titulo: ti, descripcion: `${sub}. ${D.textos.boton}${C.canal === 'whatsapp' ? ' por WhatsApp' : ''}.`, url, css, indexar, extra: (hay(f) && !(f instanceof Hueco) ? C.fotos.precarga(f, VAR_PORTADA, foco(D.portada.encuadre), C.base) : '') + (C.modo === 'definitiva' ? datosGoogle(C, url) : '') })}
 <body class="${C.modo}"><a class="salto" href="#contenido">Saltar al contenido</a>${cinta(C)}${cabecero(C, menu)}<main id="contenido">${portada(C)}
