@@ -1,0 +1,54 @@
+const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wide=matchMedia('(min-width:900px)'),C=JSON.parse($('#cfg').textContent),suave=calm?'auto':'smooth';
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.2});
+$$('.lines').forEach(e=>io.observe(e));
+
+/* avisos de la demostración */
+if(C.prueba){const v=document.createElement('div');v.className='avi';v.setAttribute('role','status');document.body.append(v);let tt;
+document.addEventListener('click',e=>{const a=e.target.closest('[data-aviso]');if(!a)return;e.preventDefault();const dl=$('#menu');if(dl.open)dl.close();v.textContent=a.dataset.aviso;v.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>v.classList.remove('on'),3200)})}
+/* cambia el mensaje con el que se abre un botón de contacto */
+const mensaje=(a,m)=>{const x=C.saludo+' '+m;if(C.prueba){if(C.canal=='telefono')return;a.dataset.aviso=`Aquí se abrirá ${C.canal=='whatsapp'?'WhatsApp':'un correo'} con: «${x}»`}else if(C.canal=='whatsapp')a.href=`https://wa.me/${C.wa}?text=${encodeURIComponent(x)}`;else if(C.canal=='correo')a.href=`mailto:${C.correo}?subject=${encodeURIComponent('Consulta desde la web')}&body=${encodeURIComponent(x)}`};
+
+/* barra fija: fuera de la portada y del cierre */
+{const d=$('.dock');let h=true,f=false;const u=()=>d.classList.toggle('on',!h&&!f);
+new IntersectionObserver(([e])=>{h=e.isIntersecting;u()},{threshold:.15}).observe($('.hero'));
+new IntersectionObserver(([e])=>{f=e.isIntersecting;u()},{threshold:.1}).observe($('#pedir'))}
+
+/* menú */
+{const m=$('#menu');$('#abrir').onclick=()=>m.showModal();$('#cerrar').onclick=()=>m.close();$$('nav a',m).forEach(a=>a.addEventListener('click',()=>m.close()));wide.addEventListener('change',()=>m.open&&m.close())}
+
+/* al bajar: la foto del servicio sigue al texto y la luz se mueve */
+{const li=$$('.sv li'),fo=$$('.sv .fo'),luz=$$('.luz'),bg=$('.hero .bg img');let cur=0,foto=0,cola=0;
+const pon=n=>{if(n==cur)return;li[cur].classList.remove('on');li[n].classList.add('on');cur=n;const f=+li[n].dataset.f;if(f==foto||!fo.length)return;fo.forEach(e=>e.classList.remove('pv'));fo[foto].classList.add('pv');fo[foto].classList.remove('on');foto=f;fo[f].classList.remove('pv');fo[f].classList.add('on')};
+const paso=()=>{cola=0;const y=innerHeight*(wide.matches?.5:.74),R=li.map(e=>e.getBoundingClientRect()),L=calm?[]:luz.map(e=>e.getBoundingClientRect());let b=0,d=1e9;R.forEach((r,i)=>{const q=Math.abs(r.top+r.height/2-y);if(q<d){d=q;b=i}});if(li.length)pon(b);L.forEach((r,i)=>{if(r.bottom>-200&&r.top<innerHeight+200)luz[i].style.setProperty('--y',(-r.top*.22).toFixed(1))})};
+const pide=()=>{cola||=requestAnimationFrame(paso)};addEventListener('scroll',pide,{passive:true});addEventListener('resize',pide);pide()}
+
+/* tiras con flechas: solo se enseñan si hay algo que deslizar */
+const tira=(id,ul)=>{const m=$(`[data-mandos=${id}]`);if(!m)return()=>{};let u=ul;const[a,b]=$$('button',m),c=$('span',m);
+const pos=()=>{const p=parseFloat(getComputedStyle(u).scrollPaddingLeft)||0;return[...u.children].map(e=>e.offsetLeft-u.children[0].offsetLeft+(p-p))};
+const ve=()=>{const x=pos(),fin=u.scrollLeft+u.clientWidth>=u.scrollWidth-4;let n=0;x.forEach((v,i)=>{if(v<=u.scrollLeft+40)n=i});if(fin)n=x.length-1;m.hidden=u.scrollWidth-u.clientWidth<8;c.textContent=`${n+1} de ${x.length}`;a.disabled=u.scrollLeft<4;b.disabled=fin};
+const ir=d=>{const x=pos(),s=u.scrollLeft,q=d>0?x.find(v=>v>s+8):x.filter(v=>v<s-8).pop();u.scrollTo({left:q??(d>0?u.scrollWidth:0),behavior:suave})};
+a.onclick=()=>ir(-1);b.onclick=()=>ir(1);let r=0;const ev=()=>{r||=requestAnimationFrame(()=>{r=0;ve()})};const usa=n=>{u.removeEventListener('scroll',ev);u=n;u.addEventListener('scroll',ev,{passive:true});ve()};addEventListener('resize',ev);usa(ul);return usa};
+{const g=$$('.ga'),tb=$$('.tabs button');if(g.length){const usa=tira('ga',g[0]);const abre=(i,f)=>{tb.forEach((b,k)=>{b.setAttribute('aria-selected',k==i);b.tabIndex=k==i?0:-1;g[k].classList.toggle('on',k==i);g[k].classList.toggle('mov',k==i)});g[i].scrollLeft=0;tb[i].scrollIntoView({block:'nearest',inline:'center',behavior:suave});if(f)tb[i].focus({preventScroll:true});usa(g[i])};
+tb.forEach((b,i)=>{b.onclick=()=>abre(i);b.onkeydown=e=>{const n={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tb.length-1}[e.key];if(n!=null){e.preventDefault();abre((n+tb.length)%tb.length,1)}}})}}
+{const r=$('#rs');if(r){tira('rs',r);$$('.mas',r).forEach(b=>b.onclick=()=>{const q=b.previousElementSibling,x=q.classList.toggle('corta');b.textContent=x?'Leer entera':'Leer menos';b.setAttribute('aria-expanded',!x)})}}
+
+/* dudas: la lista de preguntas se convierte en conversación */
+{const ch=$('.ch'),qs=$('.qs');if(ch){const p=[...ch.children],Q=[];for(let i=0;i<p.length;i+=2)Q.push([p[i],p[i+1]]);let q=Promise.resolve();const espera=t=>new Promise(r=>setTimeout(r,t));
+Q.slice(1).reverse().forEach(([a,b])=>{a.remove();b.remove();a.classList.add('nu');b.classList.add('nu');const x=document.createElement('button');x.type='button';x.innerHTML=a.innerHTML;x.onclick=()=>{const s=x.nextElementSibling;x.remove();s&&s.focus({preventScroll:true});q=q.then(async()=>{ch.append(a);if(!calm){await espera(250);const d=document.createElement('p');d.className='el pt nu';d.setAttribute('aria-hidden','true');d.innerHTML='<i></i><i></i><i></i>';ch.append(d);await espera(550);d.remove()}ch.append(b)})};qs.prepend(x)})}}
+
+/* precio */
+{const f=$('#calc');if(f){const o=$('#total'),eur=n=>n.toLocaleString('es-ES',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+' €',q=()=>C.precios[f.q?+f.q.value:0],lab=()=>{const h=+f.h.value,x=h==1?'1 hora':h+' horas';mensaje($('#reservar'),`Me interesan ${x}${q().n?` (${q().n})`:''}.`);return x};let val=q().p*f.h.value,raf;
+f.addEventListener('change',()=>{const x=lab(),{p}=q();if(!p)return;const a=val,b=p*f.h.value;$('#detalle').textContent=`${x} a ${eur(p)} la hora`;cancelAnimationFrame(raf);let t0;const k=n=>{t0??=n;const z=calm?1:Math.min((n-t0)/450,1);val=z<1?Math.round(a+(b-a)*(1-(1-z)**4)):b;o.textContent=eur(val);if(z<1)raf=requestAnimationFrame(k)};raf=requestAnimationFrame(k)});lab();f.onsubmit=e=>e.preventDefault()}}
+
+/* día y horario: los próximos cinco días de trabajo */
+{const dy=$('#dy'),hr=$('#hr'),b=$('#pedir'),d=new Date;if(dy){
+const santo=y=>{const a=y%19,c=y/100|0,e=(19*a+c-(c>>2)-((c-((c+8)/25|0)+1)/3|0)+15)%30,f=(32+2*(c%4)+2*(y%100>>2)-e-y%100%4)%7,m=(a+11*e+22*f)/451|0,n=e+f-7*m+114,z=new Date(y,(n/31|0)-1,n%31+1);z.setDate(z.getDate()-2);return z.getDate()+'-'+(z.getMonth()+1)};
+const fes=new Set(['1-1','6-1','1-5','15-8','12-10','1-11','6-12','8-12','25-12',...C.festivos.map(x=>x.split('-').map(Number).join('-'))]);let dia,fr=hr&&hr.children[0];
+for(let i=0;i<60&&dy.children.length<5;i++){d.setDate(d.getDate()+1);const k=d.getDate()+'-'+(d.getMonth()+1);if(!C.dias.includes(d.getDay())||fes.has(k)||santo(d.getFullYear())==k)continue;const x=document.createElement('button'),n=d.toLocaleDateString('es-ES',{weekday:'long'});x.type='button';x.dataset.d=n+' '+d.getDate();x.setAttribute('aria-label',d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}));x.innerHTML=`<small>${n[0].toUpperCase()+n.slice(1,3)}</small><b>${d.getDate()}</b>`;dy.append(x)}
+const pon=(g,x)=>[...g.children].forEach(y=>y.setAttribute('aria-pressed',y==x)),up=()=>{const s=dia.dataset.d+(fr?' '+fr.dataset.t:'');if(C.canal!='telefono')$('span',b).textContent='Pedir '+s;mensaje(b,`¿Podéis venir el ${s}?`)};
+[...dy.children].forEach(x=>x.onclick=()=>{dia=x;pon(dy,x);up()});if(hr){[...hr.children].forEach(x=>x.onclick=()=>{fr=x;pon(hr,x);up()});pon(hr,fr)}
+if(dia=dy.children[0]){pon(dy,dia);up()}else $('#cita').remove()}}
+
+/* el nombre del cierre ocupa justo el ancho */
+{const w=$('.wm:not(.largo)');if(w){const s=w.firstElementChild,aj=()=>{w.style.fontSize='';s.style.display='inline-block';const k=w.clientWidth/s.offsetWidth;w.style.fontSize=Math.min(parseFloat(getComputedStyle(w).fontSize)*k*.985,innerWidth*.26)+'px'};document.fonts.ready.then(aj);addEventListener('resize',aj)}}

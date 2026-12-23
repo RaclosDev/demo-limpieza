@@ -1,0 +1,22 @@
+{
+  "name": "web-limpieza",
+  "private": true,
+  "type": "module",
+  "description": "Web de presentación para una empresa de limpieza. Todo lo del negocio se cambia en datos.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "ver": "node motor/ver.mjs",
+    "ver:ejemplo": "node motor/ver.mjs ejemplo",
+    "ver:plantilla": "node motor/ver.mjs plantilla",
+    "comprobar": "node motor/comprobar.mjs",
+    "construir": "node motor/construir.mjs",
+    "construir:demo": "node motor/construir.mjs ejemplo docs",
+    "test": "node --test pruebas/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/albert-sans": "5.3.1",
+    "sharp": "0.35.6"
+  }
+}

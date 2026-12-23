@@ -1,0 +1,24 @@
+// Monta la web y la enseña en este ordenador. Al guardar datos.js o cambiar una foto, basta con recargar.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import { construir } from './construir.mjs';
+
+const RAIZ = path.resolve(import.meta.dirname, '..'), puerto = Number(process.env.PUERTO || 5450), modo = process.argv[2];
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.mp4': 'video/mp4', '.webm': 'video/webm' };
+let carpeta = '', error = '';
+const monta = async () => { try { carpeta = (await construir({ modo })).salida; error = ''; } catch (e) { error = e.message; console.error('\n✗ ' + e.message); } };
+await monta();
+let t; const otra = () => { clearTimeout(t); t = setTimeout(monta, 250); };
+for (const v of ['datos.js', 'fotos', 'ejemplo', 'motor/estilos.css', 'motor/pagina.js']) if (fs.existsSync(path.join(RAIZ, v))) fs.watch(path.join(RAIZ, v), otra);
+http.createServer((q, r) => {
+  if (error) { r.writeHead(500, { 'content-type': 'text/html; charset=utf-8' }); return r.end(`<meta charset="utf-8"><title>Hay algo que corregir</title><pre style="font:16px/1.5 system-ui;white-space:pre-wrap;max-width:46rem;margin:3rem auto;padding:0 1rem">${error.replace(/</g, '&lt;')}</pre>`); }
+  let u; try { u = decodeURIComponent(new URL(q.url, 'http://x').pathname); } catch { u = '/404.html'; }
+  let f = path.join(carpeta, u.endsWith('/') ? u + 'index.html' : u), estado = 200;
+  if (!f.startsWith(carpeta + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { f = path.join(carpeta, '404.html'); estado = 404; }
+  let b = fs.readFileSync(f); const e = path.extname(f), h = { 'content-type': TIPOS[e] ?? 'application/octet-stream', 'cache-control': 'no-cache' };
+  if (['.html', '.svg'].includes(e) && /gzip/.test(q.headers['accept-encoding'] ?? '')) { b = zlib.gzipSync(b); h['content-encoding'] = 'gzip'; }
+  r.writeHead(estado, h); r.end(b);
+}).on('error', e => { console.error(e.code === 'EADDRINUSE' ? `✗ El puerto ${puerto} está ocupado. Cierra la otra vista o usa otro: PUERTO=5451` : e.message); process.exit(1); })
+  .listen(puerto, '127.0.0.1', () => console.log(`\n  Abre http://localhost:${puerto}/   (Ctrl+C para cerrar)`));
