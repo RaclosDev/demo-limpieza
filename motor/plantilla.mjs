@@ -46,7 +46,7 @@ const mandos = (id, que) => `<div class="gn" data-mandos="${id}" hidden><span></
 export const marca = (C, clase = 'lg') => hay(C.D.marca.logo) ? `<img class="logo" src="${C.base}img/${C.logo}" alt="${esc(C.D.marca.nombre)}">` : `<span class="${clase}${[...String(C.D.marca.nombre)].length > 20 ? ' dos' : ''}">${t(C.D.marca.nombre)}</span>`;
 
 /* ── Bloques ─────────────────────────────────────────── */
-export const VAR_PORTADA = [{ media: '(max-width:899px)', ratio: .56, anchos: [420, 640, 860], sizes: '100vw' }, { ratio: 1.5, anchos: [1280, 1800, 2200], sizes: 'max(100vw,150vh)' }];
+export const VAR_PORTADA = [{ media: '(max-width:56.24em)', ratio: .56, anchos: [420, 640, 860], sizes: '100vw' }, { ratio: 1.5, anchos: [1280, 1800, 2200], sizes: 'max(100vw,150vh)' }];
 export const foco = s => { const m = /(\d+)%\s+(\d+)%/.exec(String(s)); return m ? [Math.min(+m[1], 100), Math.min(+m[2], 100)] : [50, 50]; };
 
 function portada(C) {
@@ -62,12 +62,12 @@ const cabecero = (C, menu) => `<header class="top">${marca(C)}<nav aria-label="S
 const confianza = C => C.D.confianza.length ? `<ul class="cf" aria-label="Por qué fiarte">${C.D.confianza.map(x => `<li>${t(x)}</li>`).join('')}</ul>` : '';
 
 const pasos = C => C.D.pasos.length ? `<section class="w luz" id="visita">${cabecera(C.D.textos.pasos, C.D.textos.pasosNota)}
-<ul class="st n${Math.min(C.D.pasos.length, 5)}">${C.D.pasos.map((p, i) => `<li${hay(p.foto) ? '' : ' class="sf"'}>${hay(p.foto) ? `<div class="im">${C.foto(p.foto, { variantes: [{ media: '(max-width:899px)', ratio: 1, anchos: [320, 640], sizes: '78vw' }, { ratio: 1.33, anchos: [700, 1200], sizes: '46vw' }] })}</div>` : `<div class="im num" aria-hidden="true">${i + 1}</div>`}<div class="t">${hay(p.cuando) ? `<small>${t(p.cuando)}</small>` : ''}<h3>${t(p.titulo)}</h3><p>${t(p.texto)}</p></div></li>`).join('')}</ul></section>` : '';
+<ul class="st n${Math.min(C.D.pasos.length, 5)}">${C.D.pasos.map((p, i) => `<li${hay(p.foto) ? '' : ' class="sf"'}>${hay(p.foto) ? `<div class="im">${C.foto(p.foto, { variantes: [{ media: '(max-width:56.24em)', ratio: 1, anchos: [320, 640], sizes: '78vw' }, { ratio: 1.33, anchos: [700, 1200], sizes: '46vw' }] })}</div>` : `<div class="im num" aria-hidden="true">${i + 1}</div>`}<div class="t">${hay(p.cuando) ? `<small>${t(p.cuando)}</small>` : ''}<h3>${t(p.titulo)}</h3><p>${t(p.texto)}</p></div></li>`).join('')}</ul></section>` : '';
 
 function servicios(C) {
   const l = C.D.servicios, con = l.filter(s => hay(s.foto)); if (!l.length) return '';
   const li = l.map((s, i) => { return `<li${i ? '' : ' class="on"'} data-f="${i}"><h3>${t(s.nombre)}</h3>${hay(s.texto) ? `<p>${t(s.texto)}</p>` : ''}</li>`; }).join('');
-  const im = l.map((s, i) => !hay(s.foto) ? `<div class="fo sinfoto${i ? '' : ' on'}"></div>` : `<div class="fo${i ? '' : ' on'}">${C.foto(s.foto, { variantes: [{ media: '(max-width:899px)', ratio: .95, anchos: [420, 780], sizes: '100vw' }, { ratio: .85, anchos: [900, 1300], sizes: '50vw' }] })}</div>`).join('');
+  const im = l.map((s, i) => !hay(s.foto) ? `<div class="fo sinfoto${i ? '' : ' on'}"></div>` : `<div class="fo${i ? '' : ' on'}">${C.foto(s.foto, { variantes: [{ media: '(max-width:56.24em)', ratio: .95, anchos: [420, 780], sizes: '100vw' }, { ratio: .85, anchos: [900, 1300], sizes: '50vw' }] })}</div>`).join('');
   return `<section class="sv${con.length ? '' : ' sinfotos'}${l.length > 5 ? ' muchos' : ''}" id="servicios"><h2 class="sr">Servicios</h2>${con.length ? `<div class="m" aria-hidden="true">${im}</div>` : ''}<ol>${li}</ol></section>`;
 }
 
@@ -76,7 +76,7 @@ function trabajos(C) {
   const grupos = new Map(); l.forEach(x => { const k = String(x.lugar).toLowerCase(); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(x); });
   const g = [...grupos], tabs = g.length > 1;
   const pieza = (x, i) => {
-    const v = [{ media: '(max-width:899px)', ratio: .78, anchos: [340, 680], sizes: '80vw' }, i % 3 ? { ratio: .76, anchos: [420, 800], sizes: '25rem' } : { ratio: 1.39, anchos: [760, 1400], sizes: '46rem' }];
+    const v = [{ media: '(max-width:56.24em)', ratio: .78, anchos: [340, 680], sizes: '80vw' }, i % 3 ? { ratio: .76, anchos: [420, 800], sizes: '25rem' } : { ratio: 1.39, anchos: [760, 1400], sizes: '46rem' }];
     const m = hay(x.video) ? `<video controls playsinline preload="none" poster="${C.base}img/${C.fotos.pedir(x.foto, 900, null, 'webp').archivo}" aria-label="${esc(x.titulo)}"><source src="${C.base}img/${C.videos.get(x.video)}"></video>` : C.foto(x.foto, { alt: `${x.titulo}${hay(x.texto) ? '. ' + x.texto : ''}`, variantes: v });
     return `<li style="--i:${Math.min(i, 4)}">${x.foto instanceof Hueco || hay(x.video) ? `<div class="ph">${m}</div>` : `<a class="ph" href="${C.base}img/${C.fotos.pedir(x.foto, 1600, null, 'webp').archivo}" aria-label="Ampliar la foto: ${esc(x.titulo)}" style="background-color:${C.fotos.color(x.foto)}">${m}</a>`}<h3>${t(x.titulo)}</h3>${hay(x.texto) ? `<p>${t(x.texto)}</p>` : ''}</li>`;
   };
@@ -107,10 +107,10 @@ function resenas(C) {
   const li = l.map(r => { const n = r.estrellas ? +r.estrellas : 5, larga = String(r.texto).length > 260;
     return `<li><div class="ec"><div class="es${r.estrellas ? '' : ' hueco'}" role="img" aria-label="${r.estrellas ? `${n} de 5 estrellas` : 'Estrellas de la reseña'}">${ESTRELLA.repeat(n)}${`<i>${ESTRELLA}</i>`.repeat(5 - n)}</div>${C.modo === 'ejemplo' ? '<em class="ej">Ejemplo</em>' : ''}</div><q${larga ? ' class="corta"' : ''}>${t(r.texto)}</q>${larga ? '<button type="button" class="mas" aria-expanded="false">Leer entera</button>' : ''}<div class="qn"><i aria-hidden="true">${r.nombre instanceof Hueco ? '' : esc([...String(r.nombre)][0].toUpperCase())}</i><span>${t(r.nombre)}<small>${r.fecha instanceof Hueco ? t(r.fecha) : esc(mes(r.fecha))}${hay(r.enlace) && !C.prueba ? `${r.fecha ? ' · ' : ''}<a ${C.externo(r.enlace, '')}>Ver en Google</a>` : ''}</small></span></div></li>`; }).join('');
   const ficha = hay(g.ficha) || C.P, esc2 = hay(g.escribir) || C.P;
-  return `<section class="rv w${hay(fondo) ? '' : ' sinfoto'}" id="resenas">${hay(fondo) ? `<div class="fondo">${C.foto(fondo, { variantes: [{ media: '(max-width:899px)', ratio: .5, anchos: [420, 780], sizes: '100vw' }, { ratio: 1.6, anchos: [1200, 1800], sizes: '100vw' }] })}</div>` : ''}${titulo(C.D.textos.resenas)}<ul class="rs" id="rs" tabindex="0" aria-label="Reseñas de clientes">${li}</ul>${mandos('rs', 'Reseña')}${ficha || esc2 ? `<div class="ra">${ficha ? `<a class="btn" ${C.externo(g.ficha, 'Aquí se abrirán las reseñas de la empresa en Google')}><span>Leer todas en Google</span><b>${FLECHA}</b></a>` : ''}${esc2 ? `<a class="ot" ${C.externo(g.escribir, 'Aquí el cliente escribirá su reseña en Google')}>Dejar una reseña</a>` : ''}</div>` : ''}</section>`;
+  return `<section class="rv w${hay(fondo) ? '' : ' sinfoto'}" id="resenas">${hay(fondo) ? `<div class="fondo">${C.foto(fondo, { variantes: [{ media: '(max-width:56.24em)', ratio: .5, anchos: [420, 780], sizes: '100vw' }, { ratio: 1.6, anchos: [1200, 1800], sizes: '100vw' }] })}</div>` : ''}${titulo(C.D.textos.resenas)}<ul class="rs" id="rs" tabindex="0" aria-label="Reseñas de clientes">${li}</ul>${mandos('rs', 'Reseña')}${ficha || esc2 ? `<div class="ra">${ficha ? `<a class="btn" ${C.externo(g.ficha, 'Aquí se abrirán las reseñas de la empresa en Google')}><span>Leer todas en Google</span><b>${FLECHA}</b></a>` : ''}${esc2 ? `<a class="ot" ${C.externo(g.escribir, 'Aquí el cliente escribirá su reseña en Google')}>Dejar una reseña</a>` : ''}</div>` : ''}</section>`;
 }
 
-const equipo = C => C.D.equipo.length ? `<section class="eq w${C.D.equipo.length < 3 ? ' pocos' : ''}" id="equipo">${cabecera(C.D.textos.equipo, '')}<ul>${C.D.equipo.map(p => `<li>${hay(p.foto) ? `<div class="ph">${C.foto(p.foto, { alt: String(p.nombre), variantes: [{ ratio: .8, anchos: [360, 720], sizes: '(max-width:899px) 60vw, 20rem' }] })}</div>` : `<div class="ph ini" aria-hidden="true">${esc([...String(p.nombre)][0])}</div>`}<h3>${t(p.nombre)}</h3>${hay(p.puesto) ? `<p>${t(p.puesto)}</p>` : ''}</li>`).join('')}</ul>${mandos('eq', 'Persona')}</section>` : '';
+const equipo = C => C.D.equipo.length ? `<section class="eq w${C.D.equipo.length < 3 ? ' pocos' : ''}" id="equipo">${cabecera(C.D.textos.equipo, '')}<ul>${C.D.equipo.map(p => `<li>${hay(p.foto) ? `<div class="ph">${C.foto(p.foto, { alt: String(p.nombre), variantes: [{ ratio: .8, anchos: [360, 720], sizes: '(max-width:56.24em) 60vw, 20rem' }] })}</div>` : `<div class="ph ini" aria-hidden="true">${esc([...String(p.nombre)][0])}</div>`}<h3>${t(p.nombre)}</h3>${hay(p.puesto) ? `<p>${t(p.puesto)}</p>` : ''}</li>`).join('')}</ul>${mandos('eq', 'Persona')}</section>` : '';
 
 const zonas = C => C.D.zonas.length > 1 ? `<section class="zn w" id="zonas">${cabecera(C.D.textos.zonas, '')}<div><ul>${C.D.zonas.map(z => `<li>${t(z)}</li>`).join('')}</ul><a class="ot" ${C.enlace(C.canal, 'Hola, ¿llegáis a mi zona? Estoy en ')}>¿No ves la tuya? Pregúntanos</a></div></section>` : '';
 
