@@ -9,13 +9,12 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-aviso]');i
 /* cambia el mensaje con el que se abre un botón de contacto */
 const mensaje=(a,m)=>{const x=C.saludo+' '+m;if(C.prueba){if(C.canal=='telefono')return;a.dataset.aviso=`Aquí se abrirá ${C.canal=='whatsapp'?'WhatsApp':'un correo'} con: «${x}»`}else if(C.canal=='whatsapp')a.href=`https://wa.me/${C.wa}?text=${encodeURIComponent(x)}`;else if(C.canal=='correo')a.href=`mailto:${C.correo}?subject=${encodeURIComponent('Consulta desde la web')}&body=${encodeURIComponent(x)}`};
 
-/* barra fija: fuera de la portada y del cierre */
+/* contacto siempre a la vista: la barra sale cuando no se ve ni el botón de la portada ni el del cierre */
 {const d=$('.dock');let h=true;const v=new Set,u=()=>d.classList.toggle('on',!h&&!v.size);
-new IntersectionObserver(([e])=>{h=e.isIntersecting;u()},{threshold:.15}).observe($('.hero'));
-const o=new IntersectionObserver(es=>{es.forEach(e=>v[e.isIntersecting?'add':'delete'](e.target));u()},{threshold:.1});$$('#pedir,#reservar').forEach(e=>o.observe(e))}
+const o=new IntersectionObserver(es=>{es.forEach(e=>v[e.isIntersecting?'add':'delete'](e.target));h=false;u()},{threshold:.95});$$('.hero .btn,#pedir').forEach(e=>o.observe(e))}
 
 /* menú */
-{const m=$('#menu');$('#abrir').onclick=()=>m.showModal();$('#cerrar').onclick=()=>m.close();$$('nav a',m).forEach(a=>a.addEventListener('click',()=>m.close()));wide.addEventListener('change',()=>m.open&&m.close())}
+{const m=$('#menu');let t=0;$('#abrir').onclick=()=>{t=Date.now();m.showModal()};$('#cerrar').onclick=()=>Date.now()-t>400&&m.close();$$('nav a',m).forEach(a=>a.addEventListener('click',()=>m.close()));wide.addEventListener('change',()=>m.open&&m.close())}
 
 /* al bajar: la foto del servicio sigue al texto y la luz se mueve */
 {const li=$$('.sv li'),fo=$$('.sv .fo'),luz=$$('.luz'),bg=$('.hero .bg img');let cur=0,foto=0,cola=0;
@@ -26,12 +25,12 @@ const pide=()=>{cola||=requestAnimationFrame(paso)};addEventListener('scroll',pi
 /* tiras con flechas: solo se enseñan si hay algo que deslizar */
 const tira=(id,ul)=>{const m=$(`[data-mandos=${id}]`);if(!m)return()=>{};let u=ul;const[a,b]=$$('button',m),c=$('span',m);
 const pos=()=>{const p=parseFloat(getComputedStyle(u).scrollPaddingLeft)||0;return[...u.children].map(e=>e.offsetLeft-u.children[0].offsetLeft+(p-p))};
-const ve=()=>{const x=pos(),fin=u.scrollLeft+u.clientWidth>=u.scrollWidth-4;let n=0;x.forEach((v,i)=>{if(v<=u.scrollLeft+40)n=i});if(fin)n=x.length-1;m.hidden=u.scrollWidth-u.clientWidth<8;c.textContent=`${n+1} de ${x.length}`;a.disabled=u.scrollLeft<4;b.disabled=fin};
+const ve=()=>{const x=pos(),fin=u.scrollLeft+u.clientWidth>=u.scrollWidth-4;let n=0;x.forEach((v,i)=>{if(v<=u.scrollLeft+40)n=i});if(fin)n=x.length-1;m.hidden=u.scrollWidth-u.clientWidth<8;c.textContent=`${n+1} de ${x.length}`;a.setAttribute('aria-disabled',u.scrollLeft<4);b.setAttribute('aria-disabled',fin)};
 const ir=d=>{const x=pos(),s=u.scrollLeft,q=d>0?x.find(v=>v>s+8):x.filter(v=>v<s-8).pop();u.scrollTo({left:q??(d>0?u.scrollWidth:0),behavior:suave})};
 a.onclick=()=>ir(-1);b.onclick=()=>ir(1);let r=0;const ev=()=>{r||=requestAnimationFrame(()=>{r=0;ve()})};const usa=n=>{u.removeEventListener('scroll',ev);u=n;u.addEventListener('scroll',ev,{passive:true});ve()};addEventListener('resize',ev);usa(ul);return usa};
 {const g=$$('.ga'),pn=$$('.pn'),tb=$$('.tabs button');if(g.length){const usa=tira('ga',g[0]);const abre=(i,f)=>{tb.forEach((b,k)=>{b.setAttribute('aria-selected',k==i);b.tabIndex=k==i?0:-1;pn[k].classList.toggle('on',k==i);pn[k].classList.toggle('mov',k==i)});g[i].scrollLeft=0;tb[i].scrollIntoView({block:'nearest',inline:'center',behavior:suave});if(f)tb[i].focus({preventScroll:true});usa(g[i])};
 tb.forEach((b,i)=>{b.onclick=()=>abre(i);b.onkeydown=e=>{const n={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tb.length-1}[e.key];if(n!=null){e.preventDefault();abre((n+tb.length)%tb.length,1)}}})}}
-{const r=$('#rs');if(r){tira('rs',r);$$('.mas',r).forEach(b=>b.onclick=()=>{const q=b.previousElementSibling,x=q.classList.toggle('corta');b.textContent=x?'Leer entera':'Leer menos';b.setAttribute('aria-expanded',!x)})}}
+{const e=$('.eq ul');if(e)tira('eq',e);const r=$('#rs');if(r){tira('rs',r);$$('.mas',r).forEach(b=>b.onclick=()=>{const q=b.previousElementSibling,x=q.classList.toggle('corta');b.textContent=x?'Leer entera':'Leer menos';b.setAttribute('aria-expanded',!x)})}}
 
 /* las tiras que se deslizan se pueden mover también con el teclado */
 {const s=$$('.st,.eq ul'),u=()=>s.forEach(e=>{if(e.scrollWidth>e.clientWidth+4)e.tabIndex=0;else e.removeAttribute('tabindex')});u();addEventListener('resize',u)}
@@ -49,6 +48,8 @@ F.forEach(a=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)
 if(f){const o=$('#total'),q=()=>C.precios[f.q?+f.q.value:0],cu=()=>f.h.value==1?'1 hora':f.h.value+' horas',txt=()=>{const{n,p}=q();return`${n}, ${cu()}${p?` (${eur(p*f.h.value)})`:''}`},guarda=()=>{horas=txt();if(!hq)return mensaje(R,`Me interesa: ${horas}.`);hq.hidden=false;$('span',hq).textContent=horas;cita()};let val=q().p*f.h.value,raf;
 const cabe=()=>{const[a,z]=q().r,l=$$('[name=h]',f);l.forEach(i=>i.parentNode.hidden=+i.value<a||+i.value>z);const v=+f.h.value,n=Math.min(Math.max(v,a),z);if(n!=v)l.find(i=>+i.value==n).checked=true};
 f.addEventListener('change',()=>{cabe();guarda();const{p}=q();if(!p)return;const a=val,z1=p*f.h.value;$('#detalle').textContent=`${cu()} a ${eur(p)} la hora`;cancelAnimationFrame(raf);let t0;const k=n=>{t0??=n;const z=calm?1:Math.min((n-t0)/450,1);val=z<1?Math.round(a+(z1-a)*(1-(1-z)**4)):z1;o.textContent=eur(val);if(z<1)raf=requestAnimationFrame(k)};raf=requestAnimationFrame(k)});f.onsubmit=e=>e.preventDefault();
+/* al volver atrás, el navegador recuerda lo marcado: el total se pone al día */
+addEventListener('pageshow',()=>{cabe();const{p}=q(),z=p*f.h.value;if(p&&z!=val){val=z;o.textContent=eur(z);$('#detalle').textContent=`${cu()} a ${eur(p)} la hora`;guarda()}});
 if(hq){R.addEventListener('click',guarda);$('button',hq).onclick=()=>{horas='';hq.hidden=true;cita();b.focus({preventScroll:true})}}else guarda()}
 /* los próximos cinco días de trabajo, sin festivos nacionales ni locales */
 if(dy){const d=new Date,santo=y=>{const a=y%19,c=y/100|0,e=(19*a+c-(c>>2)-((c-((c+8)/25|0)+1)/3|0)+15)%30,f=(32+2*(c%4)+2*(y%100>>2)-e-y%100%4)%7,m=(a+11*e+22*f)/451|0,n=e+f-7*m+114,z=new Date(y,(n/31|0)-1,n%31+1);z.setDate(z.getDate()-2);return z.getDate()+'-'+(z.getMonth()+1)};

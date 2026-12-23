@@ -17,7 +17,7 @@ const monta = async (c, modo) => { const destino = path.join(fs.mkdtempSync(path
 
 test('teléfonos, números, horas y NIF', () => {
   assert.equal(telefono('612 345 678'), '34612345678'); assert.equal(telefono('+34 612-345-678'), '34612345678'); assert.equal(telefono('0034612345678'), '34612345678');
-  for (const x of ['12345', '512345678', 'llámame', '']) assert.equal(telefono(x), '');
+  for (const x of ['+34 612 345 67', '12345', '512345678', 'llámame', '']) assert.equal(telefono(x), '');
   assert.equal(numero('14,50'), 14.5); assert.equal(numero('15 €'), 15); assert.ok(Number.isNaN(numero('quince')));
   assert.equal(hora('9:30'), 9.5); assert.ok(Number.isNaN(hora('27')));
   assert.ok(nifOk('12345678Z') && nifOk('X1234567L') && nifOk('A58818501')); assert.ok(!nifOk('12345678A') && !nifOk('00000000X'));
@@ -40,6 +40,9 @@ test('avisa de lo que está mal con palabras claras', () => {
   caso({ portada: { ...negocio().portada, foto: 'no-esta.jpg' } }, /no encuentro/); caso({ portada: { ...negocio().portada, foto: '../datos.js' } }, /solo el nombre/);
   caso({ legal: { alojamiento: 'X', revisado: false } }, /revisado/); caso({ horario: { dias: ['lune'], franjas: [], festivos: [] } }, /lunes/);
   caso({ horario: { dias: ['lunes', 'sábado'], franjas: [{ nombre: 'Mañana', desde: '9', hasta: '13', dias: ['lunes'] }], festivos: [] } }, /sábado se trabaja/);
+  caso({ horario: { ...negocio().horario, festivos: ['31-2'] } }, /31-2/); caso({ servicios: 'casas', precios: { porHora: 'x' } }, /lista entre corchetes/);
+  caso({ precios: { porHora: [{ nombre: 'A', precio: '15', minimo: '14', maximo: '16' }] } }, /12 horas/);
+  assert.ok(revisa({ resenas: [{ nombre: 'Ana S.', estrellas: '5', texto: 'Muy contenta con el trabajo.', fecha: '2026-05' }] }).lista);
   assert.ok(revisa({ preguntas: [{ pregunta: ejemplo.preguntas[0].pregunta, respuesta: 'No hace falta.' }] }).lista);
   assert.equal(revisa({ zonas: 'Villaprueba' }).mal.length, 1);
   caso({ resenas: [{ nombre: 'A', estrellas: '6', texto: 'x' }] }, /1 al 5/); caso({ zonas: 'Villaprueba' }, /corchetes/);
@@ -67,6 +70,10 @@ test('con lo mínimo no queda ningún hueco ni enlace a una sección que no est�
   const { html } = await monta(EXTREMOS.minimo);
   for (const [, h] of html.matchAll(/href="#([^"]*)"/g)) assert.ok(html.includes(`id="${h}"`), h);
   assert.doesNotMatch(html.replace(/<script>[\s\S]*?<\/script>/g, ""), /wa\.me|WhatsApp|id="(trabajos|precio|resenas|dudas|equipo|visita|zonas)"/);
+});
+test('solo con teléfono no se puede elegir día, pero se lee el horario', async () => {
+  const { html } = await monta({ contacto: { ...negocio().contacto, whatsapp: '' } });
+  assert.doesNotMatch(html, /id="dy"|Elegir día|Te confirmamos/); assert.match(html, /Tarde: 16 a 20 h \(lunes y miércoles\)/);
 });
 test('con muchísimo de todo también se monta', async () => { const { html } = await monta(EXTREMOS.enorme); assert.equal(html.match(/role="tab"/g).length, 8); });
 test('ejemplo y plantilla: no llaman a nadie, no salen en Google y avisan', async () => {

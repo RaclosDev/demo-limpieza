@@ -36,7 +36,7 @@ export function contexto(D, modo, fotos, base = '') {
   const icono = { whatsapp: `<b class="wa">${WHATSAPP}</b><span class="sr"> por WhatsApp</span>`, telefono: `<b>${TEL}</b><span class="sr"> por teléfono</span>`, correo: `<b>${CARTA}</b><span class="sr"> por correo</span>` };
   const boton = (texto, { clase = '', id = '', msg } = {}) => `<a class="btn${clase ? ' ' + clase : ''}"${id ? ` id="${id}"` : ''} ${enlace(canal, msg)}><span>${esc(texto)}</span>${icono[canal]}</a>`;
   const foto = (v, op) => v instanceof Hueco ? `<div class="hfoto"><span>${esc(v)}</span></div>` : fotos.picture(v, { base, ...op, alt: esc(op.alt ?? '') });
-  return { D, modo, P, prueba, wa, tl, canal, saludo, enlace, externo, boton, foto, fotos, base, conTel: P || Boolean(tl) };
+  return { cita: canal !== 'telefono' && D.horario.dias.length > 0, D, modo, P, prueba, wa, tl, canal, saludo, enlace, externo, boton, foto, fotos, base, conTel: P || Boolean(tl) };
 }
 
 const titulo = (l, tag = 'h2', cls = 'lines') => `<${tag}${cls ? ` class="${cls}"` : ''}>${l.map((x, i) => `<span class="ln"${i ? ` style="--i:${i}"` : ''}><span>${esc(x)}</span></span>`).join(' ')}</${tag}>`;
@@ -91,7 +91,7 @@ function precios(C) {
   const R = h.map(rango), min = Math.min(...R.map(x => x[0])), max = Math.max(...R.map(x => x[1])), [a0, a1] = R[0] ?? [2, 6], ini = Math.min(a0 + 1, a1);
   const calc = h.length ? `<form class="bx" id="calc">${h.length > 1 ? `<fieldset><legend>¿Qué limpiamos?</legend><div class="op${h.length > 3 ? ' va' : ''}">${h.map((p, i) => `<label><input type="radio" name="q" value="${i}"${i ? '' : ' checked'}><span>${t(p.nombre)}</span></label>`).join('')}</div></fieldset>` : ''}
 <fieldset><legend>¿Cuántas horas?</legend><div class="op hs">${Array.from({ length: max - min + 1 }, (_, i) => min + i).map(x => `<label${x < a0 || x > a1 ? ' hidden' : ''}><input type="radio" name="h" value="${x}"${x === ini ? ' checked' : ''}><span>${x}</span></label>`).join('')}</div></fieldset>
-<div class="tt"><output id="total">${n(a.precio) ? euros(n(a.precio) * ini) : t(new Hueco('00 €'))}</output><p id="detalle">${ini} ${ini === 1 ? 'hora' : 'horas'} a ${euros(n(a.precio) || NaN)} la hora</p>${C.D.horario.dias.length ? `<a class="btn k" id="reservar" href="#contacto"><span>Elegir día</span><b>${FLECHA}</b></a>` : C.boton('Pedir estas horas', { clase: 'k', id: 'reservar' })}</div></form>` : '';
+<div class="tt"><output id="total">${n(a.precio) ? euros(n(a.precio) * ini) : t(new Hueco('00 €'))}</output><p id="detalle">${ini} ${ini === 1 ? 'hora' : 'horas'} a ${euros(n(a.precio) || NaN)} la hora</p>${C.cita ? `<a class="btn k" id="reservar" href="#contacto"><span>Elegir día</span><b>${FLECHA}</b></a>` : C.boton('Pedir estas horas', { clase: 'k', id: 'reservar' })}</div></form><ul class="fj nj">${h.map(p => `<li><h3>${t(p.nombre)}</h3><span>${n(p.precio) ? euros(n(p.precio)) : '00 €'} la hora</span></li>`).join('')}</ul>` : '';
   const f = fijos.length ? `<ul class="fj">${fijos.map(p => `<li><div><h3>${t(p.nombre)}</h3>${hay(p.nota) ? `<p>${t(p.nota)}</p>` : ''}</div><span>${p.desde === true || p.precio instanceof Hueco ? '<small>Desde</small> ' : ''}${p.precio instanceof Hueco ? t(new Hueco('00 €')) : euros(n(p.precio))}</span></li>`).join('')}</ul>` : '';
   const co = c.length ? `<ul class="cd">${c.map(x => `<li>${t(x)}</li>`).join('')}</ul>` : '';
   const cab = h.length ? cabecera(C.D.textos.precios, C.D.textos.preciosNota) : cabecera(['Precios'], '');
@@ -109,16 +109,16 @@ function resenas(C) {
   return `<section class="rv w${hay(fondo) ? '' : ' sinfoto'}" id="resenas">${hay(fondo) ? `<div class="fondo">${C.foto(fondo, { variantes: [{ media: '(max-width:899px)', ratio: .5, anchos: [420, 780], sizes: '100vw' }, { ratio: 1.6, anchos: [1200, 1800], sizes: '100vw' }] })}</div>` : ''}${titulo(C.D.textos.resenas)}<ul class="rs" id="rs" tabindex="0" aria-label="Reseñas de clientes">${li}</ul>${mandos('rs', 'Reseña')}${ficha || esc2 ? `<div class="ra">${ficha ? `<a class="btn" ${C.externo(g.ficha, 'Aquí se abrirán las reseñas de la empresa en Google')}><span>Leer todas en Google</span><b>${FLECHA}</b></a>` : ''}${esc2 ? `<a class="ot" ${C.externo(g.escribir, 'Aquí el cliente escribirá su reseña en Google')}>Dejar una reseña</a>` : ''}</div>` : ''}</section>`;
 }
 
-const equipo = C => C.D.equipo.length ? `<section class="eq w${C.D.equipo.length < 3 ? ' pocos' : ''}" id="equipo">${cabecera(C.D.textos.equipo, '')}<ul>${C.D.equipo.map(p => `<li>${hay(p.foto) ? `<div class="ph">${C.foto(p.foto, { alt: String(p.nombre), variantes: [{ ratio: .8, anchos: [360, 720], sizes: '(max-width:899px) 60vw, 20rem' }] })}</div>` : `<div class="ph ini" aria-hidden="true">${esc([...String(p.nombre)][0])}</div>`}<h3>${t(p.nombre)}</h3>${hay(p.puesto) ? `<p>${t(p.puesto)}</p>` : ''}</li>`).join('')}</ul></section>` : '';
+const equipo = C => C.D.equipo.length ? `<section class="eq w${C.D.equipo.length < 3 ? ' pocos' : ''}" id="equipo">${cabecera(C.D.textos.equipo, '')}<ul>${C.D.equipo.map(p => `<li>${hay(p.foto) ? `<div class="ph">${C.foto(p.foto, { alt: String(p.nombre), variantes: [{ ratio: .8, anchos: [360, 720], sizes: '(max-width:899px) 60vw, 20rem' }] })}</div>` : `<div class="ph ini" aria-hidden="true">${esc([...String(p.nombre)][0])}</div>`}<h3>${t(p.nombre)}</h3>${hay(p.puesto) ? `<p>${t(p.puesto)}</p>` : ''}</li>`).join('')}</ul>${mandos('eq', 'Persona')}</section>` : '';
 
 const zonas = C => C.D.zonas.length > 1 ? `<section class="zn w" id="zonas">${cabecera(C.D.textos.zonas, '')}<div><ul>${C.D.zonas.map(z => `<li>${t(z)}</li>`).join('')}</ul><a class="ot" ${C.enlace(C.canal, 'Hola, ¿llegáis a mi zona? Estoy en ')}>¿No ves la tuya? Pregúntanos</a></div></section>` : '';
 
 function contacto(C) {
-  const { D } = C, dias = D.horario.dias, fr = D.horario.franjas, cita = dias.length > 0;
+  const { D } = C, dias = D.horario.dias, fr = D.horario.franjas, cita = C.cita;
   const datos = [
     C.conTel && ['Teléfono', `<a ${C.enlace('telefono')}>${t(D.contacto.telefono)}</a>`],
     hay(D.contacto.correo) && ['Correo', `<a ${C.enlace('correo')}>${t(D.contacto.correo)}</a>`],
-    dias.length && ['Horario', `${C.diasHueco && C.P ? t(new Hueco('Días de trabajo')) : esc(diasTexto(dias))}`],
+    dias.length && ['Horario', `${C.diasHueco && C.P ? t(new Hueco('Días de trabajo')) : esc(diasTexto(dias))}${cita || C.P ? '' : fr.map(f => `<br>${esc(f.nombre)}: ${reloj(hora(f.desde))} a ${reloj(hora(f.hasta))} h${f.dias.length ? ` (${esc(diasTexto(f.dias).toLowerCase())})` : ''}`).join('')}`],
     hay(D.contacto.direccion) && ['Dirección', t(D.contacto.direccion)],
   ].filter(Boolean);
   const redes = Object.entries(D.redes).filter(([, v]) => hay(v));

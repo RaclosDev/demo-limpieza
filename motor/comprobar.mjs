@@ -21,7 +21,7 @@ const huella = f => crypto.createHash('sha1').update(fs.readFileSync(f)).digest(
 export const numero = v => { const t = String(v).replace(/\s|€/g, ''); return /^\d+([.,]\d{1,2})?$/.test(t) ? Number(t.replace(',', '.')) : NaN; };
 export const hora = v => { const m = /^(\d{1,2})(?:[:.](\d{2}))?$/.exec(String(v).trim()); return m && +m[1] <= 24 && +(m[2] ?? 0) < 60 && !(+m[1] === 24 && +(m[2] ?? 0)) ? +m[1] + (m[2] ? m[2] / 60 : 0) : NaN; };
 /** 612 345 678 → 34612345678. Vacío si no parece un teléfono. */
-export const telefono = v => { const t = String(v).trim(), n = cifras(t); if (/[^\d\s+().-]/.test(t)) return ''; if (/^(\+|00)/.test(t)) { const i = t.startsWith('+') ? n : n.slice(2); return i.length >= 9 && i.length <= 15 ? i : ''; } return /^[6-9]\d{8}$/.test(n) ? '34' + n : ''; };
+export const telefono = v => { const t = String(v).trim(), n = cifras(t); if (/[^\d\s+().-]/.test(t)) return ''; if (/^(\+|00)/.test(t)) { const i = t.startsWith('+') ? n : n.slice(2); return (i.startsWith('34') ? /^34[6-9]\d{8}$/.test(i) : i.length >= 9 && i.length <= 15) ? i : ''; } return /^[6-9]\d{8}$/.test(n) ? '34' + n : ''; };
 export const fecha = v => { const m = /^(20\d\d)-(\d{1,2})(?:-(\d{1,2}))?$/.exec(String(v).trim()); return m && +m[2] >= 1 && +m[2] <= 12 && (!m[3] || (+m[3] >= 1 && +m[3] <= 31)) ? new Date(Date.UTC(+m[1], m[2] - 1, +(m[3] ?? 1))) : null; };
 export const nifOk = v => {
   const t = String(v).toUpperCase().replace(/[\s.-]/g, '');
@@ -46,7 +46,7 @@ export function comprobar(D, { fotos = path.join(RAIZ, 'fotos'), ejemplo = null,
   if (ejemplo) {
     const recoge = v => { if (typeof v === 'string') { if (v.trim().length > 24) FRASES.add(v.trim().toLowerCase()); } else if (v && typeof v === 'object') Object.values(v).forEach(recoge); };
     for (const k of ['resenas', 'preguntas', 'fiscal', 'legal', 'portada', 'web']) recoge(ejemplo[k]); ejemplo.preguntas.forEach(q => FRASES.delete(q.pregunta.trim().toLowerCase())); // cualquiera puede hacer la misma pregunta
-    FRASES.add(ejemplo.marca.nombre.toLowerCase()); FRASES.add(ejemplo.contacto.correo.toLowerCase()); ejemplo.resenas.forEach(r => FRASES.add(r.nombre.toLowerCase()));
+    FRASES.add(ejemplo.marca.nombre.toLowerCase()); FRASES.add(ejemplo.contacto.correo.toLowerCase());
     if (fs.existsSync(fotosEjemplo)) fs.readdirSync(fotosEjemplo).forEach(f => deEjemplo.add(huella(path.join(fotosEjemplo, f))));
   }
   const valor = (campo, v, ruta) => {
@@ -96,24 +96,25 @@ export function comprobar(D, { fotos = path.join(RAIZ, 'fotos'), ejemplo = null,
   };
   ir(CAMPOS, D, '');
 
+  const lista = x => (Array.isArray(x) ? x : []);
   if (vacio(D.contacto?.whatsapp) && vacio(D.contacto?.telefono)) falta.push('contacto.whatsapp o contacto.telefono (al menos uno)');
-  if (!(D.servicios ?? []).some(s => s && !fichaVacia(s, 'servicios'))) falta.push('servicios');
-  const lista = x => (Array.isArray(x) ? x : []), abiertos = lista(D.horario?.dias).map(d => String(d).toLowerCase());
+  if (!lista(D.servicios).some(s => s && !fichaVacia(s, 'servicios'))) falta.push('servicios');
+  const abiertos = lista(D.horario?.dias).map(d => String(d).toLowerCase());
   const dias = (l, ruta) => lista(l).filter(d => !vacio(d)).forEach(d => { if (!DIAS.includes(String(d).toLowerCase())) mal.push(`${ruta}: «${d}» no es un día.${parecido(String(d), DIAS)}`); });
   dias(D.horario?.dias, 'horario.dias');
   const franjas = lista(D.horario?.franjas).filter(f => f && !vacio(f.nombre));
   franjas.forEach((f, i) => { dias(f.dias, `horario.franjas (${i + 1}).dias`); lista(f.dias).filter(d => DIAS.includes(String(d).toLowerCase()) && !abiertos.includes(String(d).toLowerCase())).forEach(d => mal.push(`horario.franjas (${i + 1}).dias: «${d}» no está en horario.dias.`)); });
   if (franjas.length) abiertos.filter(d => DIAS.includes(d) && !franjas.some(f => vacio(f.dias) || lista(f.dias).some(x => String(x).toLowerCase() === d))).forEach(d => mal.push(`horario: el ${d} se trabaja, pero ninguna franja lo incluye.`));
-  (Array.isArray(D.horario?.festivos) ? D.horario.festivos : []).forEach(d => { const m = /^(\d{1,2})-(\d{1,2})$/.exec(d); if (!m || +m[1] < 1 || +m[1] > 31 || +m[2] < 1 || +m[2] > 12) mal.push(`horario.festivos: «${d}» tiene que ser día-mes, como '15-5'.`); });
-  (D.horario?.franjas ?? []).forEach((f, i) => { if (f && hora(f.desde) >= hora(f.hasta)) mal.push(`horario.franjas (${i + 1}): empieza a las ${f.desde} y acaba a las ${f.hasta}.`); });
-  (D.precios?.porHora ?? []).forEach((p, i) => { if (p && !vacio(p.nombre) && numero(p.minimo) > numero(p.maximo)) mal.push(`precios.porHora (${i + 1}): el mínimo de horas es mayor que el máximo.`); if (p && [p.minimo, p.maximo].some(x => !vacio(x) && !Number.isInteger(numero(x)))) mal.push(`precios.porHora (${i + 1}): el mínimo y el máximo son horas enteras.`); });
+  (Array.isArray(D.horario?.festivos) ? D.horario.festivos : []).forEach(d => { const m = /^(\d{1,2})-(\d{1,2})$/.exec(d); if (!m || new Date(2024, m[2] - 1, +m[1]).getMonth() !== m[2] - 1 || +m[1] < 1) mal.push(`horario.festivos: «${d}» tiene que ser día-mes, como '15-5'.`); });
+  lista(D.horario?.franjas).forEach((f, i) => { if (f && hora(f.desde) >= hora(f.hasta)) mal.push(`horario.franjas (${i + 1}): empieza a las ${f.desde} y acaba a las ${f.hasta}.`); });
+  lista(D.precios?.porHora).forEach((p, i) => { if (p && numero(p.maximo) > 12) mal.push(`precios.porHora (${i + 1}): la calculadora llega hasta 12 horas.`); if (p && !vacio(p.nombre) && numero(p.minimo) > numero(p.maximo)) mal.push(`precios.porHora (${i + 1}): el mínimo de horas es mayor que el máximo.`); if (p && [p.minimo, p.maximo].some(x => !vacio(x) && !Number.isInteger(numero(x)))) mal.push(`precios.porHora (${i + 1}): el mínimo y el máximo son horas enteras.`); });
   if (!vacio(D.fiscal?.nif) && !nifOk(D.fiscal.nif)) mal.push(`fiscal.nif: «${D.fiscal.nif}» no es un NIF correcto.`);
   if (D.legal?.revisado !== true) falta.push('legal.revisado (alguien tiene que leer los textos legales y ponerlo en true)');
   BLOQUES.forEach(r => { const v = lee(D, r); if (vacio(v) || (Array.isArray(v) && typeof v[0] === 'object' && v.every(o => fichaVacia(o, r)))) opcional.push(r); });
-  if ((D.confianza ?? []).length > 4) mal.push('confianza: como mucho 4 frases.');
-  if ((D.confianza ?? []).some(x => !vacio(x))) aviso.push('Las frases de «confianza» tienen que ser ciertas y poder demostrarse: decir algo falso es publicidad engañosa.');
+  if (lista(D.confianza).length > 4) mal.push('confianza: como mucho 4 frases.');
+  if (lista(D.confianza).some(x => !vacio(x))) aviso.push('Las frases de «confianza» tienen que ser ciertas y poder demostrarse: decir algo falso es publicidad engañosa.');
   if (D.web?.saleEnGoogle !== true) aviso.push('La web lleva la etiqueta que impide que salga en Google. Al publicarla de verdad, pon web.saleEnGoogle en true.');
-  if ((D.precios?.porHora ?? []).some(p => p && !vacio(p.precio)) && !(D.precios?.condiciones ?? []).some(x => /iva/i.test(x))) aviso.push('Hay precios y ninguna condición dice si llevan IVA. A particulares hay que darlos con IVA incluido.');
+  if (lista(D.precios?.porHora).some(p => p && !vacio(p.precio)) && !lista(D.precios?.condiciones).some(x => /iva/i.test(x))) aviso.push('Hay precios y ninguna condición dice si llevan IVA. A particulares hay que darlos con IVA incluido.');
   return { falta, mal, opcional, aviso, lista: !falta.length && !mal.length };
 }
 export const nombre = r => (NOMBRES[r] ? `${NOMBRES[r]}  →  ${r}` : r);
