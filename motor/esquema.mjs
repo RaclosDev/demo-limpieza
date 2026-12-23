@@ -6,6 +6,7 @@ export const CAMPOS = {
   marca: { nombre: c('Nombre de la empresa', 'falta'), logo: c('', 'opcional', 'foto') },
   portada: { frase: c('', 'falta', 'lineas'), subtitulo: c('Qué limpiáis y en qué zona', 'falta'), foto: c('Foto de portada, horizontal', 'opcional', 'foto'), encuadre: c('') },
   contacto: { whatsapp: c('000 000 000', 'opcional', 'telefono'), telefono: c('000 000 000', 'opcional', 'telefono'), correo: c('correo@empresa.es', 'falta', 'correo'), direccion: c(''), mensaje: c('') },
+  confianza: c('Algo cierto que dé confianza', 'opcional', 'lista'),
   zonas: c('Zona', 'falta', 'lista'),
   horario: { dias: c('', 'opcional', 'lista'), franjas: [{ nombre: c('Franja', 'falta'), desde: c('0', 'falta', 'hora'), hasta: c('0', 'falta', 'hora') }], festivos: c('', 'opcional', 'lista') },
   servicios: [{ nombre: c('Nombre del servicio', 'falta'), texto: c('Una frase que explique qué incluye.'), foto: c('Foto del servicio', 'opcional', 'foto') }],
@@ -31,7 +32,7 @@ export const CAMPOS = {
 };
 
 // Cuántos huecos se enseñan en la plantilla cuando una lista está vacía
-export const HUECOS = { zonas: 5, 'horario.franjas': 3, servicios: 4, 'precios.porHora': 3, 'precios.fijos': 2, 'precios.condiciones': 2, trabajos: 6, resenas: 4, equipo: 3, preguntas: 4 };
+export const HUECOS = { confianza: 3, zonas: 5, 'horario.franjas': 3, servicios: 4, 'precios.porHora': 3, 'precios.fijos': 2, 'precios.condiciones': 2, trabajos: 6, resenas: 4, equipo: 3, preguntas: 4 };
 
 export const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 export const vacio = v => v == null || v === '' || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && v.every(vacio));

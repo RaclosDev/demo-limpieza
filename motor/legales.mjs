@@ -10,7 +10,7 @@ export function legales(C, { css, web }) {
   const wa = C.canal === 'whatsapp';
   const L = [
     pag('aviso-legal.html', 'Aviso legal', `<h2>Quién está detrás de esta web</h2>${quien}
-<h2>Para qué sirve</h2><p>Esta web presenta los servicios de ${t(D.marca.nombre)} y las formas de contacto. Desde aquí no se contrata ni se paga nada: pedir una visita es solo el primer contacto y no obliga a nada.</p>
+<h2>Para qué sirve</h2><p>Esta web presenta los servicios de ${t(D.marca.nombre)} y las formas de contacto. Desde aquí no se contrata ni se paga nada: pedir presupuesto es solo el primer contacto y no obliga a nada.</p>
 <h2>Precios</h2><p>Los precios que aparecen son orientativos. El precio final se acuerda antes de empezar cada trabajo.</p>
 <h2>Textos y fotos</h2><p>Los textos, las fotos y el diseño no se pueden copiar ni usar en otros sitios sin permiso.</p>
 <h2>Enlaces</h2><p>Hay enlaces a otras webs, como Google${wa ? ' o WhatsApp' : ''}. Lo que ocurre en ellas depende de esas empresas.</p>

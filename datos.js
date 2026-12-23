@@ -31,6 +31,10 @@ export default {
     encuadre: '50% 50%', // qué parte se ve en el móvil: '0% 50%' izquierda, '100% 50%' derecha
   },
 
+  // 2b · POR QUÉ FIARSE (opcional, hasta 4). Solo cosas ciertas que podáis demostrar si os lo piden:
+  // ['Seguro de responsabilidad civil', 'Siempre la misma persona']
+  confianza: [],
+
   // 3 · CONTACTO
   contacto: {
     whatsapp: '', // solo el número: '612 345 678'
@@ -124,7 +128,7 @@ export default {
 
   // 15 · FRASES DE LA WEB. No hace falta tocarlas
   textos: {
-    boton: 'Pedir una visita',
+    boton: 'Pedir presupuesto',
     pasos: ['La primera visita,', 'paso a paso.'],
     pasosNota: 'Para que sepas qué esperar desde el primer mensaje.',
     trabajos: ['Así lo dejamos.'],

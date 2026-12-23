@@ -48,12 +48,15 @@ export const VAR_PORTADA = [{ media: '(max-width:899px)', ratio: .56, anchos: [4
 export const foco = s => { const m = /(\d+)%\s+(\d+)%/.exec(String(s)); return m ? [Math.min(+m[1], 100), Math.min(+m[2], 100)] : [50, 50]; };
 
 function portada(C, menu) {
-  const { D } = C, f = D.portada.foto, dias = C.P && C.diasHueco ? t(new Hueco('Días de trabajo')) : esc(diasTexto(D.horario.dias)), z = D.zonas[0];
+  const { D } = C, f = D.portada.foto, dias = C.P && C.diasHueco ? t(new Hueco('Días de trabajo')) : esc(diasTexto(D.horario.dias)), z = D.zonas[0], p = D.precios.porHora.map(x => numero(String(x.precio))).filter(x => x > 0), iva = D.precios.condiciones.some(x => /iva incluido/i.test(x));
+  const desde = C.P && !p.length ? t(new Hueco('Desde 00 €/h')) : p.length ? `<i>Desde ${euros(Math.min(...p))}/h</i>${iva ? ' <i>IVA incluido</i>' : ''}` : '';
   return `<section class="hero${hay(f) ? '' : ' sinfoto'}" id="inicio">${hay(f) ? `<div class="bg">${C.foto(f, { variantes: VAR_PORTADA, prioridad: true, foco: foco(D.portada.encuadre) })}</div>` : ''}
 <header>${marca(C)}<nav aria-label="Secciones">${menu}</nav>${C.conTel ? `<a class="ht" ${C.enlace('telefono')}>${t(D.contacto.telefono)}</a>` : ''}<button class="mn" id="abrir" type="button" aria-haspopup="dialog">Menú</button></header>
 ${titulo(D.portada.frase, 'h1', '')}<p class="s">${t(D.portada.subtitulo)}</p>
-<div class="f"><p>${z ? `<span>${t(z)}</span>` : ''}${dias ? `<span>${dias}</span>` : ''}</p>${C.boton(D.textos.boton)}</div></section>`;
+<div class="f"><p>${z || dias ? `<span>${[z && t(z), dias].filter(Boolean).map(x => `<i>${x}</i>`).join(' ')}</span>` : ''}${desde ? `<span>${desde}</span>` : ''}</p>${C.boton(D.textos.boton)}</div></section>`;
 }
+
+const confianza = C => C.D.confianza.length ? `<ul class="cf" aria-label="Por qué fiarte">${C.D.confianza.map(x => `<li>${t(x)}</li>`).join('')}</ul>` : '';
 
 const pasos = C => C.D.pasos.length ? `<section class="w luz" id="visita">${cabecera(C.D.textos.pasos, C.D.textos.pasosNota)}
 <ul class="st n${Math.min(C.D.pasos.length, 5)}">${C.D.pasos.map((p, i) => `<li${hay(p.foto) ? '' : ' class="sf"'}>${hay(p.foto) ? `<div class="im">${C.foto(p.foto, { variantes: [{ media: '(max-width:899px)', ratio: 1, anchos: [320, 640], sizes: '78vw' }, { ratio: 1.33, anchos: [700, 1200], sizes: '46vw' }] })}</div>` : `<div class="im num" aria-hidden="true">${i + 1}</div>`}<div class="t">${hay(p.cuando) ? `<small>${t(p.cuando)}</small>` : ''}<h3>${t(p.titulo)}</h3><p>${t(p.texto)}</p></div></li>`).join('')}</ul></section>` : '';
@@ -73,7 +76,7 @@ function trabajos(C) {
   const pieza = (x, i) => {
     const v = [{ media: '(max-width:899px)', ratio: .78, anchos: [340, 680], sizes: '80vw' }, i % 3 ? { ratio: .76, anchos: [420, 800], sizes: '25rem' } : { ratio: 1.39, anchos: [760, 1400], sizes: '46rem' }];
     const m = hay(x.video) ? `<video controls playsinline preload="none" poster="${C.base}img/${C.fotos.pedir(x.foto, 900, null, 'webp').archivo}" aria-label="${esc(x.titulo)}"><source src="${C.base}img/${C.videos.get(x.video)}"></video>` : C.foto(x.foto, { alt: `${x.titulo}${hay(x.texto) ? '. ' + x.texto : ''}`, variantes: v });
-    return `<li style="--i:${Math.min(i, 4)}"><div class="ph"${x.foto instanceof Hueco ? '' : ` style="background-color:${C.fotos.color(x.foto)}"`}>${m}</div><h3>${t(x.titulo)}</h3>${hay(x.texto) ? `<p>${t(x.texto)}</p>` : ''}</li>`;
+    return `<li style="--i:${Math.min(i, 4)}">${x.foto instanceof Hueco || hay(x.video) ? `<div class="ph">${m}</div>` : `<a class="ph" href="${C.base}img/${C.fotos.pedir(x.foto, 1600, null, 'webp').archivo}" aria-label="Ampliar la foto: ${esc(x.titulo)}" style="background-color:${C.fotos.color(x.foto)}">${m}</a>`}<h3>${t(x.titulo)}</h3>${hay(x.texto) ? `<p>${t(x.texto)}</p>` : ''}</li>`;
   };
   return `<section class="tb dk w" id="trabajos">${cabecera(C.D.textos.trabajos, tabs ? C.D.textos.trabajosNota : '')}
 ${tabs ? `<div class="tabs" role="tablist" aria-label="Estancias">${g.map(([k, x], i) => `<button type="button" role="tab" id="p${i}" aria-controls="g${i}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}>${t(x[0].lugar)}</button>`).join('')}</div>` : ''}
@@ -86,7 +89,7 @@ function precios(C) {
   const min = Math.max(1, n(a?.minimo) || 2), max = Math.min(12, Math.max(min, n(a?.maximo) || min)), ini = Math.min(min + 1, max);
   const calc = h.length ? `<form class="bx" id="calc">${h.length > 1 ? `<fieldset><legend>¿Qué limpiamos?</legend><div class="op${h.length > 3 ? ' va' : ''}">${h.map((p, i) => `<label><input type="radio" name="q" value="${i}"${i ? '' : ' checked'}><span>${t(p.nombre)}</span></label>`).join('')}</div></fieldset>` : ''}
 <fieldset><legend>¿Cuántas horas?</legend><div class="op hs">${Array.from({ length: max - min + 1 }, (_, i) => min + i).map(x => `<label><input type="radio" name="h" value="${x}"${x === ini ? ' checked' : ''}><span>${x}</span></label>`).join('')}</div></fieldset>
-<div class="tt"><output id="total">${n(a.precio) ? euros(n(a.precio) * ini) : t(new Hueco('00 €'))}</output><p id="detalle">${ini} ${ini === 1 ? 'hora' : 'horas'} a ${euros(n(a.precio) || NaN)} la hora</p>${C.boton('Reservar estas horas', { clase: 'k', id: 'reservar' })}</div></form>` : '';
+<div class="tt"><output id="total">${n(a.precio) ? euros(n(a.precio) * ini) : t(new Hueco('00 €'))}</output><p id="detalle">${ini} ${ini === 1 ? 'hora' : 'horas'} a ${euros(n(a.precio) || NaN)} la hora</p>${C.D.horario.dias.length ? `<a class="btn k" id="reservar" href="#contacto"><span>Elegir día</span><b>${FLECHA}</b></a>` : C.boton('Pedir estas horas', { clase: 'k', id: 'reservar' })}</div></form>` : '';
   const f = fijos.length ? `<ul class="fj">${fijos.map(p => `<li><div><h3>${t(p.nombre)}</h3>${hay(p.nota) ? `<p>${t(p.nota)}</p>` : ''}</div><span>${p.desde === true || p.precio instanceof Hueco ? '<small>Desde</small> ' : ''}${p.precio instanceof Hueco ? t(new Hueco('00 €')) : euros(n(p.precio))}</span></li>`).join('')}</ul>` : '';
   const co = c.length ? `<ul class="cd">${c.map(x => `<li>${t(x)}</li>`).join('')}</ul>` : '';
   const cab = h.length ? cabecera(C.D.textos.precios, C.D.textos.preciosNota) : cabecera(['Precios'], '');
@@ -118,7 +121,7 @@ function contacto(C) {
   ].filter(Boolean);
   const redes = Object.entries(D.redes).filter(([, v]) => hay(v));
   const n = Math.max(6, [...String(D.marca.nombre)].length), partes = n > 16;
-  return `<footer id="contacto"><div class="q">${titulo(cita ? D.textos.contacto : [C.canal === 'telefono' ? 'Llámanos' : 'Escríbenos', 'y lo vemos.'])}<div class="wh">${cita ? `<div class="cita" id="cita"><h3 id="hd1">Día</h3><div class="dy" id="dy" role="group" aria-labelledby="hd1"></div>${fr.length ? `<h3 id="hd2">Horario</h3><div class="dy hr" id="hr" role="group" aria-labelledby="hd2">${fr.map(f => `<button type="button" data-t="${esc(cuando(f.nombre))}"><b>${t(f.nombre)}</b><small>${f.desde instanceof Hueco ? t(new Hueco('00 a 00 h')) : `${reloj(hora(f.desde))} a ${reloj(hora(f.hasta))} h`}</small></button>`).join('')}</div>` : ''}</div>` : ''}${C.boton(D.textos.boton, { id: 'pedir' })}${cita && hay(D.textos.contactoNota) ? `<p class="nt">${t(D.textos.contactoNota)}</p>` : ''}</div><dl class="dt">${datos.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div>
+  return `<footer id="contacto"><div class="q">${titulo(cita ? D.textos.contacto : [C.canal === 'telefono' ? 'Llámanos' : 'Escríbenos', 'y lo vemos.'])}<div class="wh">${cita ? `<div class="cita" id="cita"><h3 id="hd1">Día</h3><div class="dy" id="dy" role="group" aria-labelledby="hd1"></div>${fr.length ? `<h3 id="hd2">Horario</h3><div class="dy hr" id="hr" role="group" aria-labelledby="hd2">${fr.map(f => `<button type="button" data-t="${esc(cuando(f.nombre))}"><b>${t(f.nombre)}</b><small>${f.desde instanceof Hueco ? t(new Hueco('00 a 00 h')) : `${reloj(hora(f.desde))} a ${reloj(hora(f.hasta))} h`}</small></button>`).join('')}</div>` : ''}<p class="hq" id="horas" hidden><span></span><button type="button">Quitar</button></p></div>` : ''}${C.boton(D.textos.boton, { id: 'pedir' })}${cita && hay(D.textos.contactoNota) ? `<p class="nt">${t(D.textos.contactoNota)}</p>` : ''}</div><dl class="dt">${datos.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div>
 <div class="wm${partes ? ' largo' : ''}" aria-hidden="true" style="--n:${n}"><span>${esc(D.marca.nombre)}</span></div><div class="l"><a href="${C.base}aviso-legal.html">Aviso legal</a><a href="${C.base}privacidad.html">Privacidad</a><a href="${C.base}cookies.html">Cookies</a>${redes.map(([k, v]) => `<a ${C.externo(v, '')}>${mayus(k).replace('Tiktok', 'TikTok')}</a>`).join('')}</div></footer>`;
 }
 
@@ -130,7 +133,7 @@ export function datosGoogle(C, url) {
     '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': url + '#empresa', name: String(D.marca.nombre), url, description: String(D.portada.subtitulo),
     image: C.og ? [url + C.og] : undefined, logo: C.logo ? url + 'img/' + C.logo : undefined,
     telephone: C.tl || C.wa ? '+' + (C.tl || C.wa) : undefined, email: D.contacto.correo || undefined,
-    address: D.contacto.direccion || undefined,
+    address: { '@type': 'PostalAddress', streetAddress: D.contacto.direccion || undefined, addressLocality: D.zonas[0], addressCountry: 'ES' }, // Google pide dirección: sin local, basta la ciudad
     areaServed: D.zonas.map(z => ({ '@type': 'Place', name: z })),
     openingHoursSpecification: f.length && D.horario.dias.length ? f.map(([a, b]) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: D.horario.dias.map(d => EN[DIAS.indexOf(String(d).toLowerCase())]), opens: hh(a), closes: hh(b) })) : undefined,
     hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Servicios', itemListElement: D.servicios.map(s => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.nombre, description: s.texto || undefined } })) },
@@ -151,8 +154,8 @@ export const cinta = C => C.modo === 'ejemplo' ? '<p class="cinta">Demostración
 
 export function pagina(C, { css, js, url, indexar }) {
   const { D } = C;
-  const B = { visita: pasos(C), servicios: servicios(C), trabajos: trabajos(C), precio: precios(C), dudas: dudas(C), resenas: resenas(C), equipo: equipo(C), zonas: zonas(C) };
-  const secciones = [['visita', 'La visita'], ['servicios', 'Servicios'], ['trabajos', 'Trabajos'], ['precio', D.precios.porHora.length ? 'Precio' : 'Precios'], ['resenas', 'Reseñas'], ['zonas', 'Zonas']].filter(([k]) => B[k]);
+  const B = { confianza: confianza(C), visita: pasos(C), servicios: servicios(C), trabajos: trabajos(C), resenas: resenas(C), precio: precios(C), dudas: dudas(C), equipo: equipo(C), zonas: zonas(C) };
+  const secciones = [['visita', 'La visita'], ['servicios', 'Servicios'], ['trabajos', 'Trabajos'], ['resenas', 'Reseñas'], ['precio', D.precios.porHora.length ? 'Precio' : 'Precios'], ['zonas', 'Zonas']].filter(([k]) => B[k]);
   const menu = secciones.map(([k, n]) => `<a href="#${k}">${n}</a>`).join('');
   const nombre = String(D.marca.nombre), sub = String(D.portada.subtitulo).replace(/\.$/, '');
   const ti = sub ? `${nombre} · ${sub}` : nombre;

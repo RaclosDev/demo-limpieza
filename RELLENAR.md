@@ -35,6 +35,7 @@ Sigue el orden de `datos.js`. Cada apartado lleva al lado un ejemplo de cómo se
 |---|---|---|
 | `marca` | Nombre y logo | Sin logo sale el nombre escrito |
 | `portada` | Qué limpiáis y dónde, y la foto grande | Sin foto queda un fondo verde oscuro |
+| `confianza` | Hasta 4 frases ciertas que podáis demostrar (seguro, siempre la misma persona…) | No sale la franja |
 | `contacto` | WhatsApp, teléfono, correo | Sin WhatsApp, los botones llaman |
 | `zonas` | Dónde trabajáis | Con una sola, no sale el bloque de zonas |
 | `horario` | Días, franjas y festivos locales | No sale el selector de día |

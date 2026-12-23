@@ -7,6 +7,7 @@ export default {
   marca: { nombre: 'Tu empresa', logo: '' },
   portada: { frase: ['Tú vuelves a casa.', 'Ya está limpia.'], subtitulo: 'Limpieza de casas, oficinas y portales en tu zona.', foto: 'portada-comedor.jpg', encuadre: '63% 50%' },
   contacto: { whatsapp: '600 000 000', telefono: '600 000 000', correo: 'hola@ejemplo.es', direccion: '', mensaje: 'Hola, os escribo desde la web.' },
+  confianza: ['Precio cerrado antes de empezar', 'Traemos los productos', 'Sin permanencia'],
   zonas: ['Centro', 'Ensanche', 'Barrio Norte', 'La Estación', 'Las Huertas', 'Pueblo de al lado'],
   horario: { dias: ['lunes', 'martes', 'miércoles', 'jueves', 'viernes'], franjas: [{ nombre: 'Mañana', desde: '9', hasta: '13' }, { nombre: 'Mediodía', desde: '13', hasta: '16' }, { nombre: 'Tarde', desde: '16', hasta: '20' }], festivos: [] },
   servicios: [

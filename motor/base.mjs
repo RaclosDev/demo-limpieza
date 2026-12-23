@@ -1,7 +1,7 @@
 // Textos por defecto: se usan si en datos.js falta la línea entera.
 export default {
   textos: {
-    boton: 'Pedir una visita',
+    boton: 'Pedir presupuesto',
     pasos: ['La primera visita,', 'paso a paso.'],
     pasosNota: 'Para que sepas qué esperar desde el primer mensaje.',
     trabajos: ['Así lo dejamos.'],

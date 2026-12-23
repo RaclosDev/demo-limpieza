@@ -8,12 +8,12 @@ import { CAMPOS, DIAS, vacio, esCampo, fichaVacia } from './esquema.mjs';
 const RAIZ = path.resolve(import.meta.dirname, '..');
 const NOMBRES = {
   'marca.nombre': 'Nombre de la empresa', 'portada.subtitulo': 'Frase de qué limpiáis y dónde', 'portada.foto': 'Foto de portada', 'marca.logo': 'Logo',
-  'contacto.whatsapp': 'Número de WhatsApp', 'contacto.telefono': 'Teléfono', 'contacto.correo': 'Correo (la ley obliga a ponerlo en el aviso legal)', 'contacto.direccion': 'Dirección del local', zonas: 'Zonas de trabajo',
+  'contacto.whatsapp': 'Número de WhatsApp', 'contacto.telefono': 'Teléfono', 'contacto.correo': 'Correo (la ley obliga a ponerlo en el aviso legal)', 'contacto.direccion': 'Dirección del local', confianza: 'Frases de confianza', zonas: 'Zonas de trabajo',
   'horario.dias': 'Días de trabajo', 'horario.franjas': 'Horario', servicios: 'Servicios', 'precios.porHora': 'Precio por hora (calculadora)', 'precios.fijos': 'Otros precios', 'precios.condiciones': 'Condiciones de los precios',
   trabajos: 'Fotos de trabajos', resenas: 'Reseñas', 'google.ficha': 'Enlace a la ficha de Google', 'google.escribir': 'Enlace para dejar reseña', equipo: 'Equipo', preguntas: 'Preguntas frecuentes',
   'web.dominio': 'Dirección de la web', 'fiscal.titular': 'Titular del negocio', 'fiscal.nif': 'NIF', 'fiscal.domicilio': 'Domicilio fiscal', 'legal.alojamiento': 'Empresa de alojamiento',
 };
-const BLOQUES = ['portada.foto', 'marca.logo', 'horario.dias', 'horario.franjas', 'precios.porHora', 'precios.fijos', 'precios.condiciones', 'trabajos', 'resenas', 'google.ficha', 'google.escribir', 'equipo', 'preguntas'];
+const BLOQUES = ['portada.foto', 'marca.logo', 'confianza', 'horario.dias', 'horario.franjas', 'precios.porHora', 'precios.fijos', 'precios.condiciones', 'trabajos', 'resenas', 'google.ficha', 'google.escribir', 'equipo', 'preguntas'];
 const lee = (o, r) => r.split('.').reduce((x, k) => x?.[k], o);
 const cifras = s => String(s).replace(/\D/g, '');
 const huella = f => crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex');
@@ -105,6 +105,8 @@ export function comprobar(D, { fotos = path.join(RAIZ, 'fotos'), ejemplo = null,
   if (!vacio(D.fiscal?.nif) && !nifOk(D.fiscal.nif)) mal.push(`fiscal.nif: «${D.fiscal.nif}» no es un NIF correcto.`);
   if (D.legal?.revisado !== true) falta.push('legal.revisado (alguien tiene que leer los textos legales y ponerlo en true)');
   BLOQUES.forEach(r => { const v = lee(D, r); if (vacio(v) || (Array.isArray(v) && typeof v[0] === 'object' && v.every(o => fichaVacia(o, r)))) opcional.push(r); });
+  if ((D.confianza ?? []).length > 4) mal.push('confianza: como mucho 4 frases.');
+  if ((D.confianza ?? []).some(x => !vacio(x))) aviso.push('Las frases de «confianza» tienen que ser ciertas y poder demostrarse: decir algo falso es publicidad engañosa.');
   if (D.web?.saleEnGoogle !== true) aviso.push('La web lleva la etiqueta que impide que salga en Google. Al publicarla de verdad, pon web.saleEnGoogle en true.');
   if ((D.precios?.porHora ?? []).some(p => p && !vacio(p.precio)) && !(D.precios?.condiciones ?? []).some(x => /iva/i.test(x))) aviso.push('Hay precios y ninguna condición dice si llevan IVA. A particulares hay que darlos con IVA incluido.');
   return { falta, mal, opcional, aviso, lista: !falta.length && !mal.length };
