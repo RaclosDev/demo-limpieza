@@ -49,9 +49,11 @@ F.forEach(a=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)
 alto=scrollY;history.scrollRestoration='manual';history.pushState({visor:1,y:alto,cita:history.state?.cita},'');vi=g.indexOf(a);ul.scrollLeft=ul.clientWidth*vi;usa(ul);ul.focus({preventScroll:true})}))}}
 
 /* precio, día y horario acaban en un solo mensaje */
-{const f=$('#calc'),dy=$('#dy'),hr=$('#hr'),b=$('#pedir'),hq=$('#horas'),R=$('#reservar'),eur=n=>n.toLocaleString('es-ES',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+'\u00a0€';let horas='',dia,fr,elegido=false;
+{const f=$('#calc'),dy=$('#dy'),hr=$('#hr'),b=$('#pedir'),hq=$('#horas'),R=$('#reservar'),eur=n=>n.toLocaleString('es-ES',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+'\u00a0€';const previo=history.state?.cita??[];let horas='',dia,fr,elegido=false;
+/* lo elegido se apunta en el historial de la pestaña, para que siga ahí al volver de otra página o recargar */
+const apunta=()=>{if(!history.state?.visor)history.replaceState({cita:[elegido&&dia?dia.dataset.m:'',fr?[...hr.children].indexOf(fr):0,horas,f?[f.q?.value,f.h.value,f.c?.value]:[]]},'')};
 /* todos los botones de contacto dicen lo mismo, y solo lo que se ha elegido */
-const cita=()=>{const para=horas?` Para: ${horas}.`:'',t=fr?' '+fr.dataset.t:'',ven=dia?`¿Podéis venir el ${dia.dataset.m}${t}?${para}`:'',pre='Quería pedir presupuesto.'+para;if(dia&&C.canal!='telefono')$('span',b).textContent='Pedir '+dia.dataset.d+t;mensaje(b,ven||pre);$$('[data-pide]').forEach(a=>mensaje(a,elegido?ven:pre))};
+const cita=()=>{const para=horas?` Para: ${horas}.`:'',t=fr?' '+fr.dataset.t:'',ven=dia?`¿Podéis venir el ${dia.dataset.m}${t}?${para}`:'',pre='Quería pedir presupuesto.'+para;if(dia&&C.canal!='telefono')$('span',b).textContent='Pedir '+dia.dataset.d+t;mensaje(b,ven||pre);$$('[data-pide]').forEach(a=>mensaje(a,elegido?ven:pre));apunta()};
 if(f){const o=$('#total'),q=()=>C.precios[f.q?+f.q.value:0],cu=()=>f.h.value==1?'1 hora':f.h.value+' horas',txt=()=>{const{n,p}=q();return`${n}, ${cu()}${p?` (${eur(p*f.h.value)})`:''}${f.c?', '+f.c.value.toLowerCase():''}`},guarda=()=>{horas=txt();cita();if(!hq)return mensaje(R,`Quería pedir presupuesto. Para: ${horas}.`);hq.hidden=false;$('span',hq).textContent=horas};let val=q().p*f.h.value,raf;const pinta=v=>{o.textContent=eur(v);o.style.setProperty('--c',eur(q().p*f.h.value).length);o.className=''};
 /* solo al rellenar: un tipo que aún no tiene precio */
 const nada=()=>{cancelAnimationFrame(raf);val=0;o.className='hueco';o.textContent='00 €';$('#detalle').textContent='Falta el precio'};
@@ -66,17 +68,15 @@ const fes=new Set(['1-1','6-1','1-5','15-8','12-10','1-11','6-12','8-12','25-12'
 const pon=(g,x)=>[...g.children].forEach(y=>y.setAttribute('aria-pressed',y==x));
 /* una franja puede ser solo de algunos días */
 const cabe=()=>{if(!hr)return;const l=[...hr.children];l.forEach(x=>x.hidden=!!x.dataset.dias&&!x.dataset.dias.split(' ').includes(dia.dataset.n));if(fr.hidden)fr=l.find(x=>!x.hidden)??fr;pon(hr,fr)};
-/* lo elegido se apunta en el historial de la pestaña, para que siga ahí al volver de otra página */
-const apunta=()=>{if(!history.state?.visor)history.replaceState({cita:[elegido&&dia?dia.dataset.m:'',fr?[...hr.children].indexOf(fr):0,horas]},'')};
 /* al elegir, el botón que lo pide queda a la vista */
-const toca=()=>{elegido=true;apunta();cita();b.scrollIntoView({block:'nearest',behavior:suave})};
+const toca=()=>{elegido=true;cita();b.scrollIntoView({block:'nearest',behavior:suave})};
 let hoy='';const llena=()=>{const d=new Date;if(d.toDateString()==hoy)return;hoy=d.toDateString();const antes=dia&&dia.dataset.m;dy.textContent='';
 for(let i=0;i<60&&dy.children.length<5;i++){d.setDate(d.getDate()+1);const k=d.getDate()+'-'+(d.getMonth()+1);if(!C.dias.includes(d.getDay())||fes.has(k)||santo(d.getFullYear())==k)continue;const x=document.createElement('button'),n=d.toLocaleDateString('es-ES',{weekday:'long'});x.type='button';x.dataset.d=n+' '+d.getDate();x.dataset.n=d.getDay();x.dataset.m=n+' '+d.toLocaleDateString('es-ES',{day:'numeric',month:'long'});x.innerHTML=`<small>${n[0].toUpperCase()+n.slice(1,3)}</small><b>${d.getDate()}</b><span class="sr"> de ${d.toLocaleDateString('es-ES',{month:'long'})}</span>`;x.onclick=()=>{dia=x;pon(dy,x);cabe();toca()};dy.append(x)}
 const l=[...dy.children];dia=l.find(x=>x.dataset.m==antes);if(!dia){dia=l[0];elegido=false}if(dia){pon(dy,dia);cabe();cita()}};
 if(hr)[...hr.children].forEach(x=>x.onclick=()=>{fr=x;pon(hr,x);toca()});
 llena();if(!dia)$('#cita').hidden=true;
-{const[m,i,h]=history.state?.cita??[],x=m&&[...dy.children].find(y=>y.dataset.m==m);if(x){dia=x;fr=hr&&(hr.children[i]??fr);elegido=true;pon(dy,x);cabe()}if(h){horas=h;hq.hidden=false;$('span',hq).textContent=h}if(x||h)cita()}
-addEventListener('click',e=>e.target.closest('a')&&apunta());addEventListener('hashchange',apunta);
+{const[m,i,h,s]=previo,x=m&&[...dy.children].find(y=>y.dataset.m==m);if(x){dia=x;fr=hr&&(hr.children[i]??fr);elegido=true;pon(dy,x);cabe()}if(h){horas=h;[...'qhc'].forEach((n,k)=>{const r=$$(`[name=${n}]`,f).find(y=>y.value==s[k]);if(r)r.checked=true});hq.hidden=false;$('span',hq).textContent=h}if(x||h)cita()}
+addEventListener('hashchange',apunta);
 /* si la página se queda abierta de un día para otro, los días se ponen al día */
 document.addEventListener('visibilitychange',()=>document.hidden||llena());addEventListener('pageshow',llena);addEventListener('focus',llena);dy.addEventListener('pointerdown',llena)}}
 
