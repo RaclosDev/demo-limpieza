@@ -17,7 +17,7 @@ Copia esta lista y mándala tal cual:
 > - Nombre de la empresa y, si hay, el logo
 > - Número de WhatsApp, teléfono y correo
 > - Ciudades o barrios donde trabajáis, la principal primero
-> - Días y horas de trabajo, y los festivos locales
+> - Días y horas de trabajo, y los festivos de vuestra comunidad y municipio
 > - Qué servicios hacéis y qué incluye cada uno, en una frase
 > - Precios con IVA: por hora, y los que no van por horas
 > - De 6 a 15 fotos de trabajos terminados, con permiso del dueño de la casa
@@ -38,7 +38,7 @@ Sigue el orden de `datos.js`. Cada apartado lleva al lado un ejemplo de cómo se
 | `confianza` | Hasta 4 frases ciertas que podáis demostrar (seguro, siempre la misma persona…) | No sale la franja |
 | `contacto` | WhatsApp, teléfono, correo | Sin WhatsApp, los botones llaman |
 | `zonas` | Dónde trabajáis | Con una sola, no sale el bloque de zonas |
-| `horario` | Días, franjas y festivos locales. Si el sábado solo hay mañanas, ponlo en `dias` de cada franja | No sale el selector de día |
+| `horario` | Días, franjas y festivos de la comunidad y del municipio (los nacionales ya se quitan solos). Si el sábado solo hay mañanas, ponlo en `dias` de cada franja | No sale el selector de día |
 | `servicios` | Nombre, frase y foto | Sin fotos sale como lista |
 | `precios` | Por hora, fijos y condiciones | No sale el bloque |
 | `trabajos` | Foto, título y estancia | No sale la galería |
@@ -66,7 +66,7 @@ Tal como salen del móvil valen: la web las recorta, las aligera y les quita la 
 | Equipo | Vertical | 720 × 900 |
 | Logo | `.svg`, o `.png` sin fondo, en color claro | 180 de alto |
 
-Vídeos: `.mp4`, menos de 12 MB. Cada uno necesita también una foto, que es la que se ve antes de darle a reproducir.
+Vídeos: `.mp4` o `.webm`, menos de 12 MB. Cada uno necesita también una foto, que es la que se ve antes de darle a reproducir.
 
 **No uses las fotos de `ejemplo`**: no son trabajos de la empresa y la comprobación no las deja pasar.
 
@@ -87,4 +87,4 @@ Pon también alguna que no sea perfecta si la hay. No escribas reseñas propias:
 4. Arriba del todo, `modo: 'definitiva'`.
 5. Escribe `npm run construir`. Si falta algo, no la monta y te dice qué es.
 6. Sube el contenido de la carpeta `salida/definitiva` al alojamiento.
-7. Abre la web en el móvil y pulsa el botón de WhatsApp y el de llamar. Comprueba que el número es el vuestro.
+7. Abre la web en el móvil y pulsa el botón de WhatsApp y, si has puesto teléfono, el de llamar. Comprueba que el número es el vuestro.

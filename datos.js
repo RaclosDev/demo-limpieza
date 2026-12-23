@@ -38,7 +38,7 @@ export default {
   // 3 · CONTACTO
   contacto: {
     whatsapp: '', // solo el número: '612 345 678'
-    telefono: '', // si es el mismo que el de WhatsApp, repítelo
+    telefono: '', // para el botón de llamar. Puede ser el mismo número. Con uno de los dos basta
     correo: '',
     direccion: '', // opcional; vacío si no hay local que visitar
     mensaje: 'Hola, os escribo desde la web.', // con lo que empieza cada WhatsApp
@@ -55,7 +55,7 @@ export default {
       // Si una franja es solo de algunos días, dilo en dias: ['sábado']. Vacío vale para todos
       { nombre: '', desde: '', hasta: '', dias: [] },
     ],
-    festivos: [], // solo los locales, día-mes: ['15-5', '9-11']. Los nacionales ya se quitan solos
+    festivos: [], // los de tu comunidad y tu municipio, día-mes: ['15-5', '9-11']. Los nacionales ya se quitan solos
   },
 
   // 5 · SERVICIOS
@@ -69,6 +69,9 @@ export default {
     porHora: [
       { nombre: '', precio: '', minimo: '2', maximo: '6' }, // { nombre: 'Casa', precio: '16,50', … }
     ],
+    // Si hay limpiezas periódicas, pon cuáles: ['Una vez', 'Semanal', 'Quincenal'].
+    // No cambia el precio: solo llega escrito en el mensaje. Se marca la primera
+    frecuencias: [],
     // Para lo que no va por horas. Con desde: true se lee «Desde 90 €»; con false, «90 €»
     fijos: [
       { nombre: '', precio: '', desde: true, nota: '' },
@@ -78,7 +81,7 @@ export default {
 
   // 7 · TRABAJOS TERMINADOS. Los que tengan el mismo «lugar» salen en la misma pestaña
   trabajos: [
-    { lugar: '', titulo: '', texto: '', foto: '', video: '' }, // lugar: 'Cocinas'. video es opcional: 'cocina.mp4'
+    { lugar: '', titulo: '', texto: '', foto: '', video: '' }, // lugar: 'Cocinas'. video es opcional: 'cocina.mp4' (hace falta también la foto)
   ],
 
   // 8 · RESEÑAS. Copiadas tal cual de Google, sin retocar
@@ -144,6 +147,6 @@ export default {
     equipo: ['Quién va a tu casa.'],
     zonas: ['Dónde trabajamos.'],
     contacto: ['¿Cuándo', 'te viene bien?'],
-    contactoNota: 'Te confirmamos la hora por el mismo sitio.',
+    contactoNota: 'Te contestamos para confirmar la hora.',
   },
 };

@@ -7,9 +7,8 @@ import { construir } from './construir.mjs';
 
 const RAIZ = path.resolve(import.meta.dirname, '..'), puerto = Number(process.env.PUERTO || 5450), modo = process.argv[2];
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.mp4': 'video/mp4', '.webm': 'video/webm' };
-let carpeta = '', error = '';
+let carpeta = '', error = 'Preparando la web. Recarga en unos segundos.';
 const monta = async () => { try { carpeta = (await construir({ modo })).salida; error = ''; } catch (e) { error = e.message; console.error('\n✗ ' + e.message); } };
-await monta();
 let t; const otra = () => { clearTimeout(t); t = setTimeout(monta, 250); };
 for (const v of ['datos.js', 'fotos', 'ejemplo', 'motor/estilos.css', 'motor/pagina.js']) if (fs.existsSync(path.join(RAIZ, v))) fs.watch(path.join(RAIZ, v), otra);
 http.createServer((q, r) => {
@@ -21,4 +20,4 @@ http.createServer((q, r) => {
   if (['.html', '.svg'].includes(e) && /gzip/.test(q.headers['accept-encoding'] ?? '')) { b = zlib.gzipSync(b); h['content-encoding'] = 'gzip'; }
   r.writeHead(estado, h); r.end(b);
 }).on('error', e => { console.error(e.code === 'EADDRINUSE' ? `✗ El puerto ${puerto} está ocupado. Cierra la otra vista o usa otro: PUERTO=5451` : e.message); process.exit(1); })
-  .listen(puerto, '127.0.0.1', () => console.log(`\n  Abre http://localhost:${puerto}/   (Ctrl+C para cerrar)`));
+  .listen(puerto, '127.0.0.1', async () => { await monta(); console.log(`\n  Abre http://localhost:${puerto}/   (Ctrl+C para cerrar)`); });

@@ -1,4 +1,5 @@
 // Pinta la página. Aquí no hay ningún dato del negocio: todos vienen de datos.js
+import base from './base.mjs';
 import { Hueco, DIAS } from './esquema.mjs';
 import { numero, hora, telefono, fecha } from './comprobar.mjs';
 import { FLECHA, ATRAS, TEL, CARTA, ESTRELLA, WHATSAPP } from './iconos.mjs';
@@ -65,9 +66,8 @@ const pasos = C => C.D.pasos.length ? `<section class="w luz" id="visita">${cabe
 
 function servicios(C) {
   const l = C.D.servicios, con = l.filter(s => hay(s.foto)); if (!l.length) return '';
-  let k = -1;
-  const li = l.map((s, i) => { if (hay(s.foto)) k++; return `<li${i ? '' : ' class="on"'} data-f="${Math.max(k, 0)}"><h3>${t(s.nombre)}</h3>${hay(s.texto) ? `<p>${t(s.texto)}</p>` : ''}</li>`; }).join('');
-  const im = con.map((s, i) => `<div class="fo${i ? '' : ' on'}">${C.foto(s.foto, { variantes: [{ media: '(max-width:899px)', ratio: .95, anchos: [420, 780], sizes: '100vw' }, { ratio: .85, anchos: [900, 1300], sizes: '50vw' }] })}</div>`).join('');
+  const li = l.map((s, i) => { return `<li${i ? '' : ' class="on"'} data-f="${i}"><h3>${t(s.nombre)}</h3>${hay(s.texto) ? `<p>${t(s.texto)}</p>` : ''}</li>`; }).join('');
+  const im = l.map((s, i) => !hay(s.foto) ? `<div class="fo sinfoto${i ? '' : ' on'}"></div>` : `<div class="fo${i ? '' : ' on'}">${C.foto(s.foto, { variantes: [{ media: '(max-width:899px)', ratio: .95, anchos: [420, 780], sizes: '100vw' }, { ratio: .85, anchos: [900, 1300], sizes: '50vw' }] })}</div>`).join('');
   return `<section class="sv${con.length ? '' : ' sinfotos'}${l.length > 5 ? ' muchos' : ''}" id="servicios"><h2 class="sr">Servicios</h2>${con.length ? `<div class="m" aria-hidden="true">${im}</div>` : ''}<ol>${li}</ol></section>`;
 }
 
@@ -86,15 +86,16 @@ ${g.map(([k, x], i) => `<div class="pn${i ? '' : ' on'}" id="g${i}"${tabs ? ` ro
 }
 
 function precios(C) {
-  const { porHora: h, fijos, condiciones: c } = C.D.precios; if (!h.length && !fijos.length) return '';
+  const { porHora: h, fijos, condiciones: c, frecuencias: q } = C.D.precios; if (!h.length && !fijos.length) return '';
   const n = v => numero(String(v)), a = h[0];
   const R = h.map(rango), min = Math.min(...R.map(x => x[0])), max = Math.max(...R.map(x => x[1])), [a0, a1] = R[0] ?? [2, 6], ini = Math.min(a0 + 1, a1);
   const calc = h.length ? `<form class="bx" id="calc">${h.length > 1 ? `<fieldset><legend>¿Qué limpiamos?</legend><div class="op${h.length > 3 ? ' va' : ''}">${h.map((p, i) => `<label><input type="radio" name="q" value="${i}"${i ? '' : ' checked'}><span>${t(p.nombre)}</span></label>`).join('')}</div></fieldset>` : ''}
 <fieldset><legend>¿Cuántas horas?</legend><div class="op hs">${Array.from({ length: max - min + 1 }, (_, i) => min + i).map(x => `<label${x < a0 || x > a1 ? ' hidden' : ''}><input type="radio" name="h" value="${x}"${x === ini ? ' checked' : ''}><span>${x}</span></label>`).join('')}</div></fieldset>
-<div class="tt"><output id="total">${n(a.precio) ? euros(n(a.precio) * ini) : t(new Hueco('00 €'))}</output><p id="detalle">${ini} ${ini === 1 ? 'hora' : 'horas'} a ${euros(n(a.precio) || NaN)} la hora</p>${C.cita ? `<a class="btn k" id="reservar" href="#contacto"><span>Elegir día</span><b>${FLECHA}</b></a>` : C.boton('Pedir estas horas', { clase: 'k', id: 'reservar' })}</div></form><ul class="fj nj">${h.map(p => `<li><h3>${t(p.nombre)}</h3><span>${n(p.precio) ? euros(n(p.precio)) : '00 €'} la hora</span></li>`).join('')}</ul>` : '';
+${q.length > 1 ? `<fieldset><legend>¿Cada cuánto?</legend><div class="op va">${q.map((x, i) => `<label><input type="radio" name="c" value="${esc(x)}"${i ? '' : ' checked'}><span>${t(x)}</span></label>`).join('')}</div></fieldset>` : ''}
+<div class="tt"><output id="total">${n(a.precio) ? euros(n(a.precio) * ini) : t(new Hueco('00 €'))}</output><p id="detalle">${ini} ${ini === 1 ? 'hora' : 'horas'} a ${euros(n(a.precio) || NaN)} la hora</p>${C.cita ? `<a class="btn k" id="reservar" href="#contacto"><span>Elegir día</span><b>${FLECHA}</b></a>` : C.boton('Pedir estas horas', { clase: 'k', id: 'reservar' })}</div></form><ul class="fj nj" aria-label="Precio por hora">${h.map(p => `<li><h3>${t(p.nombre)}</h3><span>${n(p.precio) ? euros(n(p.precio)) : '00 €'} la hora</span></li>`).join('')}</ul>` : '';
   const f = fijos.length ? `<ul class="fj">${fijos.map(p => `<li><div><h3>${t(p.nombre)}</h3>${hay(p.nota) ? `<p>${t(p.nota)}</p>` : ''}</div><span>${p.desde === true || p.precio instanceof Hueco ? '<small>Desde</small> ' : ''}${p.precio instanceof Hueco ? t(new Hueco('00 €')) : euros(n(p.precio))}</span></li>`).join('')}</ul>` : '';
   const co = c.length ? `<ul class="cd">${c.map(x => `<li>${t(x)}</li>`).join('')}</ul>` : '';
-  const cab = h.length ? cabecera(C.D.textos.precios, C.D.textos.preciosNota) : cabecera(['Precios'], '');
+  const cab = h.length ? cabecera(C.D.textos.precios, h.length === 1 && C.D.textos.preciosNota === base.textos.preciosNota ? 'Elige cuántas horas. El total sale al momento.' : C.D.textos.preciosNota) : cabecera(['Precios'], '');
   return `<section class="pr w luz${h.length ? '' : ' solof'}" id="precio">${cab}${calc ? `${calc}${f || co ? `<div class="px">${f}${co}</div>` : ''}` : `<div class="bx">${f}${co}${C.boton(C.D.textos.boton, { clase: 'k' })}</div>`}</section>`;
 }
 
@@ -116,14 +117,16 @@ const zonas = C => C.D.zonas.length > 1 ? `<section class="zn w" id="zonas">${ca
 function contacto(C) {
   const { D } = C, dias = D.horario.dias, fr = D.horario.franjas, cita = C.cita;
   const datos = [
+    !C.P && C.wa && C.wa !== C.tl && ['WhatsApp', `<a ${C.enlace('whatsapp')}>${t(D.contacto.whatsapp)}</a>`],
     C.conTel && ['Teléfono', `<a ${C.enlace('telefono')}>${t(D.contacto.telefono)}</a>`],
     hay(D.contacto.correo) && ['Correo', `<a ${C.enlace('correo')}>${t(D.contacto.correo)}</a>`],
-    dias.length && ['Horario', `${C.diasHueco && C.P ? t(new Hueco('Días de trabajo')) : esc(diasTexto(dias))}${cita || C.P ? '' : fr.map(f => `<br>${esc(f.nombre)}: ${reloj(hora(f.desde))} a ${reloj(hora(f.hasta))} h${f.dias.length ? ` (${esc(diasTexto(f.dias).toLowerCase())})` : ''}`).join('')}`],
+    dias.length && ['Horario', `${C.diasHueco && C.P ? t(new Hueco('Días de trabajo')) : esc(diasTexto(dias))}${C.P || (cita && !fr.some(f => f.dias.length)) ? '' : fr.map(f => `<br>${esc(f.nombre)}: ${reloj(hora(f.desde))} a ${reloj(hora(f.hasta))} h${f.dias.length ? ` (${esc(diasTexto(f.dias).toLowerCase())})` : ''}`).join('')}`],
     hay(D.contacto.direccion) && ['Dirección', t(D.contacto.direccion)],
   ].filter(Boolean);
+  const horas = !C.P && cita && !fr.some(f => f.dias.length) ? `<div class="nj"><dt>Horas</dt><dd>${fr.map(f => `${esc(f.nombre)}: ${reloj(hora(f.desde))} a ${reloj(hora(f.hasta))} h`).join('<br>')}</dd></div>` : '';
   const redes = Object.entries(D.redes).filter(([, v]) => hay(v));
   const n = Math.max(6, [...String(D.marca.nombre)].length), partes = n > 16;
-  return `<footer id="contacto"><div class="q">${titulo(cita ? D.textos.contacto : [C.canal === 'telefono' ? 'Llámanos' : 'Escríbenos', 'y lo vemos.'])}<div class="wh">${cita ? `<div class="cita" id="cita"><h3 id="hd1">Día</h3><div class="dy" id="dy" role="group" aria-labelledby="hd1"></div>${fr.length ? `<h3 id="hd2">Horario</h3><div class="dy hr" id="hr" role="group" aria-labelledby="hd2">${fr.map(f => `<button type="button" data-t="${esc(cuando(f.nombre))}"${f.dias.length ? ` data-dias="${f.dias.map(d => DIAS.indexOf(String(d).toLowerCase())).join(' ')}"` : ''}><b>${t(f.nombre)}</b><small>${f.desde instanceof Hueco ? t(new Hueco('00 a 00 h')) : `${reloj(hora(f.desde))} a ${reloj(hora(f.hasta))} h`}</small></button>`).join('')}</div>` : ''}<p class="hq" id="horas" hidden><span></span><button type="button">Quitar</button></p></div>` : ''}${C.boton(D.textos.boton, { id: 'pedir' })}${cita && hay(D.textos.contactoNota) ? `<p class="nt">${t(D.textos.contactoNota)}</p>` : ''}</div><dl class="dt">${datos.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div>
+  return `<footer id="contacto"><div class="q">${titulo(cita ? D.textos.contacto : [C.canal === 'telefono' ? 'Llámanos' : 'Escríbenos', 'y lo vemos.'])}<div class="wh">${cita ? `<div class="cita" id="cita"><h3 id="hd1">Día</h3><div class="dy" id="dy" role="group" aria-labelledby="hd1"></div>${fr.length ? `<h3 id="hd2">Horario</h3><div class="dy hr" id="hr" role="group" aria-labelledby="hd2">${fr.map(f => `<button type="button" data-t="${esc(cuando(f.nombre))}"${f.dias.length ? ` data-dias="${f.dias.map(d => DIAS.indexOf(String(d).toLowerCase())).join(' ')}"` : ''}><b>${t(f.nombre)}</b><small>${f.desde instanceof Hueco ? t(new Hueco('00 a 00 h')) : `${reloj(hora(f.desde))} a ${reloj(hora(f.hasta))} h`}</small></button>`).join('')}</div>` : ''}<p class="hq" id="horas" hidden><span></span><button type="button">Quitar</button></p></div>` : ''}${C.boton(D.textos.boton, { id: 'pedir' })}${cita && hay(D.textos.contactoNota) ? `<p class="nt">${t(D.textos.contactoNota)}</p>` : ''}</div><dl class="dt">${datos.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}${horas}</dl></div>
 <div class="wm${partes ? ' largo' : ''}" aria-hidden="true" style="--n:${n}"><span>${esc(D.marca.nombre)}</span></div><div class="l"><a href="${C.base}aviso-legal.html">Aviso legal</a><a href="${C.base}privacidad.html">Privacidad</a><a href="${C.base}cookies.html">Cookies</a>${redes.map(([k, v]) => `<a ${C.externo(v, '')}>${mayus(k).replace('Tiktok', 'TikTok')}</a>`).join('')}</div></footer>`;
 }
 

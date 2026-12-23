@@ -9,11 +9,11 @@ const RAIZ = path.resolve(import.meta.dirname, '..');
 const NOMBRES = {
   'marca.nombre': 'Nombre de la empresa', 'portada.subtitulo': 'Frase de qué limpiáis y dónde', 'portada.foto': 'Foto de portada', 'marca.logo': 'Logo',
   'contacto.whatsapp': 'Número de WhatsApp', 'contacto.telefono': 'Teléfono', 'contacto.correo': 'Correo (la ley obliga a ponerlo en el aviso legal)', 'contacto.direccion': 'Dirección del local', confianza: 'Frases de confianza', zonas: 'Zonas de trabajo',
-  'horario.dias': 'Días de trabajo', 'horario.franjas': 'Horario', servicios: 'Servicios', 'precios.porHora': 'Precio por hora (calculadora)', 'precios.fijos': 'Otros precios', 'precios.condiciones': 'Condiciones de los precios',
+  'horario.dias': 'Días de trabajo', 'horario.franjas': 'Horario', servicios: 'Servicios', 'precios.porHora': 'Precio por hora (calculadora)', 'precios.fijos': 'Otros precios', 'precios.frecuencias': 'Cada cuánto se limpia', 'precios.condiciones': 'Condiciones de los precios',
   trabajos: 'Fotos de trabajos', resenas: 'Reseñas', 'google.ficha': 'Enlace a la ficha de Google', 'google.escribir': 'Enlace para dejar reseña', equipo: 'Equipo', preguntas: 'Preguntas frecuentes',
   'web.dominio': 'Dirección de la web', 'fiscal.titular': 'Titular del negocio', 'fiscal.nif': 'NIF', 'fiscal.domicilio': 'Domicilio fiscal', 'legal.alojamiento': 'Empresa de alojamiento',
 };
-const BLOQUES = ['portada.foto', 'marca.logo', 'confianza', 'horario.dias', 'horario.franjas', 'precios.porHora', 'precios.fijos', 'precios.condiciones', 'trabajos', 'resenas', 'google.ficha', 'google.escribir', 'equipo', 'preguntas'];
+const BLOQUES = ['portada.foto', 'marca.logo', 'confianza', 'horario.dias', 'horario.franjas', 'precios.porHora', 'precios.frecuencias', 'precios.fijos', 'precios.condiciones', 'trabajos', 'resenas', 'google.ficha', 'google.escribir', 'equipo', 'preguntas'];
 const lee = (o, r) => r.split('.').reduce((x, k) => x?.[k], o);
 const cifras = s => String(s).replace(/\D/g, '');
 const huella = f => crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex');
@@ -129,6 +129,7 @@ export async function cargar(que) {
       const linea = /:(\d+)\r?\n/.exec(spawnSync(process.execPath, ['--check', ruta], { encoding: 'utf8' }).stderr)?.[1];
       throw new Error(`${f} tiene un error de escritura${linea ? ` en la línea ${linea} o en la de antes` : ''}. Suele ser una coma que falta al final o una comilla sin cerrar.`);
     }
+    if (e instanceof ReferenceError) throw new Error(`${f}: falta poner comillas a ${/^\S+/.exec(e.message)[0]}. Escríbelo así: '${/^\S+/.exec(e.message)[0]}'.`);
     throw e;
   }
 }

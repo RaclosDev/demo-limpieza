@@ -18,6 +18,7 @@ export default {
   ],
   precios: {
     porHora: [{ nombre: 'Casa', precio: '15', minimo: '2', maximo: '6' }, { nombre: 'Oficina', precio: '17', minimo: '2', maximo: '6' }, { nombre: 'Portal', precio: '16', minimo: '2', maximo: '6' }],
+    frecuencias: ['Una vez', 'Semanal', 'Quincenal'],
     fijos: [{ nombre: 'Limpieza de fin de obra', precio: '180', desde: true, nota: 'Según metros y estado' }, { nombre: 'Cristales de un piso', precio: '45', desde: true, nota: 'Por dentro y por fuera' }],
     condiciones: ['IVA incluido', 'Productos incluidos'],
   },

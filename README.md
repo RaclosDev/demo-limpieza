@@ -12,7 +12,7 @@ Web de presentación de una página, pensada para el móvil. Lo publicado es una
 | `npm run ver:ejemplo` | La enseña terminada, con datos inventados |
 | `npm run comprobar` | Dice qué falta y qué está mal |
 | `npm run construir` | La deja lista en `salida/` |
-| `npm run construir:demo` | Actualiza la demostración de `docs/` |
+| `npm run construir:demo` | Crea en `docs/` la demostración que se publica |
 | `npm test` | Pasa las pruebas |
 
 `datos.js` y `fotos/` son del negocio, `ejemplo/` es la demostración y `motor/` monta la página.

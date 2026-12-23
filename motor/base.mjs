@@ -15,6 +15,6 @@ export default {
     equipo: ['Quién va a tu casa.'],
     zonas: ['Dónde trabajamos.'],
     contacto: ['¿Cuándo', 'te viene bien?'],
-    contactoNota: 'Te confirmamos la hora por el mismo sitio.',
+    contactoNota: 'Te contestamos para confirmar la hora.',
   },
 };

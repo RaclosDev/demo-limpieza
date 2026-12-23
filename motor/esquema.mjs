@@ -12,6 +12,7 @@ export const CAMPOS = {
   servicios: [{ nombre: c('Nombre del servicio', 'falta'), texto: c('Una frase que explique qué incluye.'), foto: c('Foto del servicio', 'opcional', 'foto') }],
   precios: {
     porHora: [{ nombre: c('Tipo', 'falta'), precio: c('00', 'falta', 'numero'), minimo: c('2', 'falta', 'numero'), maximo: c('6', 'falta', 'numero') }],
+    frecuencias: c('Frecuencia', 'opcional', 'lista'),
     fijos: [{ nombre: c('Otro servicio', 'falta'), precio: c('00', 'falta', 'numero'), desde: c('', 'opcional', 'si'), nota: c('De qué depende') }],
     condiciones: c('Condición', 'opcional', 'lista'),
   },
@@ -32,7 +33,7 @@ export const CAMPOS = {
 };
 
 // Cuántos huecos se enseñan en la plantilla cuando una lista está vacía
-export const HUECOS = { confianza: 3, zonas: 5, 'horario.franjas': 3, servicios: 4, 'precios.porHora': 3, 'precios.fijos': 2, 'precios.condiciones': 2, trabajos: 6, resenas: 4, equipo: 3, preguntas: 4 };
+export const HUECOS = { confianza: 3, zonas: 5, 'horario.franjas': 3, servicios: 4, 'precios.porHora': 3, 'precios.fijos': 2, 'precios.frecuencias': 3, 'precios.condiciones': 2, trabajos: 6, resenas: 4, equipo: 3, preguntas: 4 };
 
 export const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 export const vacio = v => v == null || v === '' || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && v.every(vacio));
